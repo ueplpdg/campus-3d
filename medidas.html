@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#081425;color:#e8eef6;font-family:'IBM Plex Sans',system-ui,sans-serif}*{box-sizing:border-box}a{color:#f0c419}a:hover{color:#ffe07a}button{font-family:inherit}input,textarea,select{font-family:inherit}@keyframes mdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes mdBelt{from{background-position:0 0}to{background-position:44px 0}}@keyframes mdSlide{from{transform:translateX(-120%)}to{transform:none}}@keyframes mdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes mdPop{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}</style>
+<script src="./config.js"></script>
+<script src="./medidas-motor.js"></script>
+<script src="./medidas-juegos.js"></script>
+</helmet>
+
+<div style="min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,rgba(240,196,25,.10),transparent),linear-gradient(rgba(95,208,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,208,232,.05) 1px,transparent 1px),#081425;background-size:auto,32px 32px,32px 32px,auto">
+
+<sc-if value="{{ vLogin }}" hint-placeholder-val="{{ true }}">
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px">
+<div style="width:100%;max-width:1060px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:center;gap:14px"><img src="logo-providencia.png" alt="" style="height:58px;width:auto"><div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.14em;color:#9fb3c8">U. E. P. LA PROVIDENCIA · ROBÓTICA · 10MO EGB</div></div>
+<div style="font-family:'Archivo Black',sans-serif;font-size:clamp(38px,5.4vw,66px);line-height:.98;color:#fff">FÁBRICA 3D<br><span style="color:#f0c419">Taller de Medidas</span></div>
+<div style="font-size:18px;line-height:1.5;color:#c7d4e2;max-width:520px;text-wrap:pretty">Antes de imprimir una pieza hay que <b style="color:#fff">medirla</b> y <b style="color:#fff">dibujarla</b>. Recorran las 6 salas de la fábrica: aprendan a usar el calibrador, la escala, las vistas y las cotas, y al final diseñen el <b style="color:#fff">soporte del sensor de su proyecto Smart Campus</b>.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ salasLogin }}" as="s" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:7px;border:1px solid {{ s.col }};border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.03);white-space:nowrap"><span>{{ s.ico }}</span><span>{{ s.n }}</span></div></sc-for>
+</div>
+</div>
+
+<div style="background:rgba(10,24,44,.92);border:1px solid rgba(240,196,25,.35);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+<div style="display:flex;gap:6px;background:#0d2240;border-radius:12px;padding:4px">
+<sc-for list="{{ tabsLogin }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.go }}" style="flex:1;border:none;border-radius:9px;padding:9px 6px;font-weight:700;font-size:14px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }}">{{ t.n }}</button></sc-for>
+</div>
+<sc-if value="{{ lNueva }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#9fb3c8">Integrante 1 (nombre y apellido)<input value="{{ f.a }}" onChange="{{ set.a }}" style="padding:11px 12px;border-radius:10px;border:1px solid #2b4a70;background:#081425;color:#fff;font-size:16px"></label>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#9fb3c8">Integrante 2 (nombre y apellido)<input value="{{ f.b }}" onChange="{{ set.b }}" style="padding:11px 12px;border-radius:10px;border:1px solid #2b4a70;background:#081425;color:#fff;font-size:16px"></label>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#9fb3c8">Paralelo<select value="{{ f.par }}" onChange="{{ set.par }}" style="padding:11px 12px;border-radius:10px;border:1px solid #2b4a70;background:#081425;color:#fff;font-size:16px"><option value="A">10mo A</option><option value="B">10mo B</option><option value="C">10mo C</option><option value="D">10mo D</option></select></label>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#9fb3c8">N.º de computadora<input value="{{ f.pc }}" onChange="{{ set.pc }}" placeholder="1 a 20" inputmode="numeric" style="padding:11px 12px;border-radius:10px;border:1px solid #2b4a70;background:#081425;color:#fff;font-size:16px"></label>
+</div>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#9fb3c8">Código de la sesión (lo proyecta el docente)<input value="{{ f.cod }}" onChange="{{ set.cod }}" style="padding:12px;border-radius:10px;border:2px solid #f0c419;background:#081425;color:#f0c419;font-size:22px;font-family:'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase"></label>
+<button onClick="{{ empezar }}" style="background:#f0c419;color:#0a1a3a;border:none;border-radius:12px;padding:14px;font-family:'Archivo Black',sans-serif;font-size:19px;cursor:pointer">ENTRAR A LA FÁBRICA →</button>
+</sc-if>
+<sc-if value="{{ lCont }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:15px;color:#c7d4e2;line-height:1.45">Escriban el código de pareja que anotaron (empieza con <b>MD-</b>). Seguirán donde se quedaron.</div>
+<input value="{{ f.cont }}" onChange="{{ set.cont }}" placeholder="MD-XXXXX" style="padding:12px;border-radius:10px;border:2px solid #5fd0e8;background:#081425;color:#5fd0e8;font-size:22px;font-family:'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase">
+<button onClick="{{ continuar }}" style="background:#5fd0e8;color:#06202a;border:none;border-radius:12px;padding:14px;font-family:'Archivo Black',sans-serif;font-size:18px;cursor:pointer">CONTINUAR →</button>
+</sc-if>
+<sc-if value="{{ lDoc }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:15px;color:#c7d4e2;line-height:1.45">El <b>modo explicación</b> abre todas las salas con los ejemplos resueltos y las respuestas, para proyectarlo y explicar antes de que empiecen. No guarda notas.</div>
+<input type="password" value="{{ f.clave }}" onChange="{{ set.clave }}" placeholder="Clave del docente" style="padding:12px;border-radius:10px;border:1px solid #2b4a70;background:#081425;color:#fff;font-size:18px">
+<button onClick="{{ docente }}" style="background:#7fe0a0;color:#06241a;border:none;border-radius:12px;padding:14px;font-family:'Archivo Black',sans-serif;font-size:18px;cursor:pointer">ABRIR MODO EXPLICACIÓN</button>
+</sc-if>
+<sc-if value="{{ msgVis }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(229,57,53,.15);border:1px solid #e53935;color:#ffb4b0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600">{{ msg }}</div></sc-if>
+<div style="font-size:12px;color:#7d91a8;line-height:1.4">Trabajen en parejas. No cierren esta pestaña: el avance se guarda solo. Anoten el código de pareja que aparecerá arriba.</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vJuego }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div style="position:sticky;top:0;z-index:5;background:rgba(8,20,37,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(240,196,25,.25);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<img src="logo-providencia.png" alt="" style="height:34px;width:auto">
+<div style="display:flex;flex-direction:column;min-width:0;flex:1 1 220px"><div style="font-family:'Archivo Black',sans-serif;font-size:17px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">FÁBRICA 3D · <span style="color:#f0c419">Taller de Medidas</span></div><div style="font-size:12px;color:#9fb3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hud.quien }}</div></div>
+<sc-if value="{{ hud.docVis }}" hint-placeholder-val="{{ false }}"><div style="background:#7fe0a0;color:#06241a;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap">MODO EXPLICACIÓN</div></sc-if>
+<div style="display:flex;gap:4px;align-items:center"><sc-for list="{{ hud.bat }}" as="b" hint-placeholder-count="6"><div style="width:22px;height:16px;border-radius:4px;background:{{ b.bg }};box-shadow:{{ b.sh }}"></div></sc-for></div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:13px;background:#0d2240;border:1px solid #2b4a70;border-radius:8px;padding:6px 10px;white-space:nowrap">CÓDIGO <b style="color:#f0c419">{{ hud.id }}</b></div>
+<div style="font-family:'Archivo Black',sans-serif;font-size:18px;background:#f0c419;color:#0a1a3a;border-radius:8px;padding:5px 12px;white-space:nowrap">{{ hud.nota }}</div>
+<button onClick="{{ salir }}" style="background:transparent;color:#9fb3c8;border:1px solid #2b4a70;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600;white-space:nowrap">Salir</button>
+</div>
+
+<div style="flex:1;display:flex;flex-wrap:wrap;align-items:flex-start">
+<div style="padding:16px;display:flex;flex-direction:column;gap:8px;flex:1 1 270px;max-width:320px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#7d91a8">RECORRIDO DE LA FÁBRICA</div>
+<sc-for list="{{ rail }}" as="r" hint-placeholder-count="6">
+<button onClick="{{ r.go }}" style="display:flex;align-items:center;gap:10px;text-align:left;border:1px solid {{ r.bd }};background:{{ r.bg }};border-radius:12px;padding:10px 12px;cursor:{{ r.cur }};color:#fff;opacity:{{ r.op }}">
+<div style="flex:none;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.06)">{{ r.ico }}</div>
+<div style="flex:1;min-width:0"><div style="font-size:11px;letter-spacing:.1em;color:{{ r.col }};font-weight:700">SALA {{ r.num }}</div><div style="font-weight:700;font-size:15px">{{ r.n }}</div></div>
+<div style="font-size:15px;font-weight:800;color:{{ r.col }};white-space:nowrap">{{ r.est }}</div>
+</button>
+</sc-for>
+<div style="font-size:12px;color:#7d91a8;line-height:1.45;margin-top:4px">Cada estación tiene 3 niveles. El nivel Aprendiz abre la siguiente sala; Técnico e Ingeniero dan puntos extra. Equivocarse no resta: cuenta en cuántos intentos lo logran.</div>
+</div>
+
+<div style="padding:16px;min-width:0;flex:999 1 460px;display:flex;flex-direction:column;gap:14px;animation:mdIn .35s ease-out">
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+<div style="width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;background:rgba(255,255,255,.05);border:2px solid {{ R.col }}">{{ R.ico }}</div>
+<div style="flex:1;min-width:220px"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:{{ R.col }}">SALA {{ R.num }} DE 6 · {{ R.hab }}</div><div style="font-family:'Archivo Black',sans-serif;font-size:clamp(26px,3vw,38px);color:#fff;line-height:1.05">{{ R.n }}</div></div>
+<div style="display:flex;gap:4px;background:#0d2240;border-radius:12px;padding:4px"><sc-for list="{{ R.tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.go }}" style="border:none;border-radius:9px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};white-space:nowrap">{{ t.n }}</button></sc-for></div>
+</div>
+
+<sc-if value="{{ R.vApr }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start">
+<div style="background:#0f2442;border:1px solid #23446c;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#5fd0e8">APRENDE · 2 MINUTOS</div><div style="font-family:'Archivo Black',sans-serif;font-size:22px;color:#fff;line-height:1.15">{{ R.aprT }}</div>{{ R.aprEl }}<button onClick="{{ R.irEj }}" style="align-self:flex-start;background:transparent;border:1px solid #5fd0e8;color:#5fd0e8;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Ver el ejemplo resuelto →</button></div>
+<div style="background:#f4f7fb;color:#13202e;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">{{ R.aprFig }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ R.vEj }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start">
+<div style="background:#0f2442;border:1px solid #23446c;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#7fe0a0">EJEMPLO RESUELTO</div><div style="font-family:'Archivo Black',sans-serif;font-size:21px;color:#fff;line-height:1.15">{{ R.ejT }}</div>{{ R.ejEl }}<button onClick="{{ R.irReto }}" style="align-self:flex-start;background:#f0c419;border:none;color:#0a1a3a;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer">¡Ahora ustedes! Ir al reto →</button></div>
+<div style="background:#f4f7fb;color:#13202e;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">{{ R.ejFig }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ R.vReto }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ R.vItems }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ R.niveles }}" as="n" hint-placeholder-count="3"><button onClick="{{ n.go }}" style="flex:1 1 150px;text-align:left;border:2px solid {{ n.bd }};background:{{ n.bg }};border-radius:12px;padding:9px 12px;cursor:{{ n.cur }};opacity:{{ n.op }};color:#fff;display:flex;flex-direction:column;gap:2px"><div style="font-size:11px;letter-spacing:.1em;font-weight:800;color:{{ n.col }}">{{ n.tag }}</div><div style="font-weight:800;font-size:16px">{{ n.n }}</div><div style="font-size:12px;color:#9fb3c8">{{ n.sub }}</div></button></sc-for></div>
+{{ R.juego }}
+<sc-if value="{{ R.repVis }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="font-size:13px;color:#9fb3c8">Pueden repetir el nivel con piezas nuevas para mejorar su puntaje.</div><button onClick="{{ R.rep }}" style="background:transparent;border:1px solid #5fd0e8;color:#5fd0e8;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer">↻ Repetir con piezas nuevas</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ R.vProy }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="background:#0f2442;border:1px solid #23446c;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#f0a726">1 · ELIJAN SU PROYECTO SMART CAMPUS (EL DEL PRIMER TRIMESTRE)</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ P.proys }}" as="p" hint-placeholder-count="10"><button onClick="{{ p.go }}" style="border:2px solid {{ p.bd }};background:{{ p.bg }};color:{{ p.fg }};border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer">{{ p.n }}</button></sc-for></div>
+<sc-if value="{{ P.sel }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;color:#c7d4e2">Componente a sostener: <b style="color:#fff">{{ P.compN }}</b> · mide <b style="color:#f0c419">{{ P.compD }}</b> (ancho × alto, medido con calibrador).</div></sc-if>
+</div>
+<sc-if value="{{ P.sel }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start">
+<div style="background:#0f2442;border:1px solid #23446c;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#f0a726">2 · DISEÑEN LAS MEDIDAS (EN MM)</div>
+<sc-for list="{{ P.campos }}" as="c" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><div style="font-weight:700;font-size:15px;color:#fff">{{ c.n }}</div><div style="font-size:12px;color:#9fb3c8">{{ c.ay }}</div></div>
+<div style="display:flex;align-items:center;gap:4px"><button onClick="{{ c.menos }}" disabled="{{ c.lock }}" style="width:34px;height:38px;border-radius:9px;border:1px solid #2b4a70;background:#0d2240;color:#fff;font-size:18px;cursor:pointer">−</button><input value="{{ c.v }}" onChange="{{ c.set }}" disabled="{{ c.lock }}" inputmode="decimal" style="width:84px;padding:8px;border-radius:9px;border:2px solid {{ c.bd }};background:#081425;color:#fff;font-size:18px;text-align:center;font-family:'IBM Plex Mono',monospace"><button onClick="{{ c.mas }}" disabled="{{ c.lock }}" style="width:34px;height:38px;border-radius:9px;border:1px solid #2b4a70;background:#0d2240;color:#fff;font-size:18px;cursor:pointer">+</button></div></div>
+</sc-for>
+<div style="display:flex;flex-direction:column;gap:5px"><div style="font-weight:700;font-size:15px;color:#fff">3 · Justificación</div><div style="font-size:12px;color:#9fb3c8">¿Por qué esas medidas? ¿Dónde irá el soporte en el colegio? (mínimo 60 letras)</div><textarea value="{{ P.just }}" onChange="{{ P.setJust }}" disabled="{{ P.lock }}" rows="3" style="padding:10px;border-radius:10px;border:1px solid #2b4a70;background:#081425;color:#fff;font-size:15px;resize:vertical"></textarea><div style="font-size:12px;color:{{ P.cntC }};text-align:right">{{ P.cnt }}</div></div>
+<sc-if value="{{ P.btnVis }}" hint-placeholder-val="{{ true }}"><button onClick="{{ P.check }}" style="background:#f0a726;color:#1a1004;border:none;border-radius:12px;padding:13px;font-family:'Archivo Black',sans-serif;font-size:17px;cursor:pointer">🖨 IMPRIMIR Y PROBAR</button></sc-if>
+<sc-if value="{{ P.regVis }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ P.reglas }}" as="g" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;border-radius:10px;padding:8px 10px;background:{{ g.bg }}"><div style="font-weight:900;color:{{ g.c }}">{{ g.mk }}</div><div><div style="font-weight:700;font-size:14px;color:#fff">{{ g.t }}</div><div style="font-size:12px;color:#c7d4e2">{{ g.d }}</div><sc-if value="{{ g.mVis }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#ffd166;margin-top:2px">{{ g.m }}</div></sc-if></div></div></sc-for></div></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+{{ P.imp }}
+<div style="background:#f4f7fb;color:#13202e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;color:#2456b8;font-weight:700">VISTA 3D · ¿ENTRA EL COMPONENTE?</div>{{ P.iso }}<div style="font-size:13px;font-weight:700;text-align:center;color:{{ P.fitC }}">{{ P.fitT }}</div></div>
+<div style="background:#f4f7fb;color:#13202e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;color:#2456b8;font-weight:700">BOCETO ACOTADO · 3 VISTAS (SE ARMA SOLO)</div>{{ P.v3 }}</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ R.doneVis }}" hint-placeholder-val="{{ false }}"><div style="animation:mdPop .5s ease-out;background:linear-gradient(90deg,rgba(127,224,160,.18),rgba(127,224,160,.05));border:2px solid #7fe0a0;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="font-size:34px">🔓</div><div style="flex:1;min-width:220px"><div style="font-family:'Archivo Black',sans-serif;font-size:21px;color:#7fe0a0">{{ R.doneT }}</div><div style="font-size:14px;color:#c7d4e2">{{ R.doneD }}</div></div><button onClick="{{ R.sig }}" style="background:#7fe0a0;color:#06241a;border:none;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer">{{ R.sigT }}</button></div></sc-if>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vFin }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px">
+<div style="width:100%;max-width:760px;background:rgba(10,24,44,.95);border:2px solid #f0c419;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px;animation:mdPop .6s ease-out">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.14em;color:#f0c419">FÁBRICA COMPLETADA · {{ fin.quien }}</div>
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap"><div style="font-family:'Archivo Black',sans-serif;font-size:clamp(54px,8vw,88px);color:#fff;line-height:1">{{ fin.nota }}</div><div style="font-size:20px;color:#c7d4e2">/ 10</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ fin.det }}" as="d" hint-placeholder-count="7"><div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #23446c;padding:6px 0;font-size:15px"><div>{{ d.n }}</div><div style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:#f0c419">{{ d.v }}</div></div></sc-for></div>
+<div style="font-size:15px;color:#c7d4e2;line-height:1.5">Su boceto acotado es el <b style="color:#fff">plano del soporte</b>. La próxima clase lo modelarán en Tinkercad 3D con estas mismas medidas. Descárguenlo y guárdenlo.</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button onClick="{{ fin.pdf }}" style="flex:1;min-width:170px;background:#f0c419;color:#0a1a3a;border:none;border-radius:12px;padding:13px;font-weight:800;cursor:pointer">⬇ Guardar ficha (PDF)</button><button onClick="{{ fin.doc }}" style="flex:1;min-width:170px;background:transparent;color:#5fd0e8;border:2px solid #5fd0e8;border-radius:12px;padding:12px;font-weight:800;cursor:pointer">⬇ Descargar Word</button><button onClick="{{ fin.volver }}" style="flex:1;min-width:170px;background:transparent;color:#9fb3c8;border:1px solid #2b4a70;border-radius:12px;padding:12px;font-weight:700;cursor:pointer">Revisar las salas</button></div>
+<div style="font-size:13px;color:#7d91a8">Código de pareja: <b style="color:#f0c419">{{ fin.id }}</b> · {{ fin.envio }}</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = 'med10_v1';
+const CFG = () => window.ARTICULO_CONFIG || {};
+const URL_ = () => (CFG().sheetsUrl || '').trim();
+const r2 = n => Math.round(n * 100) / 100;
+const fmt = n => r2(n).toFixed(2).replace('.', ',');
+const SC = 'scr' + 'ipt';
+class Component extends DCLogic {
+  state = { niv: {}, rep: {}, print: 0, vista: 'login', lt: 'nueva', f: { a: '', b: '', par: 'A', pc: '', cod: '', cont: '', clave: '' }, msg: '', st: null, doc: false, sala: 0, tab: 'apr', resp: {}, fb: {}, calv: { exp: 23.4 }, drag: null, ready: !!window.MED, envio: '' };
+  componentDidMount() {
+    if (!window.MED) this._rt = setInterval(() => { if (window.MED) { clearInterval(this._rt); this.setState({ ready: true }); } }, 150);
+    try { const st = JSON.parse(localStorage.getItem(KEY) || 'null'); if (st && st.id) this.setState({ st, vista: st.done ? 'fin' : 'juego', sala: this.maxSala(st) }); } catch (e) {}
+    this.onVis = () => { if (document.hidden && this.state.st && !this.state.doc && !this.state.st.done) this.upd({ salidas: (this.state.st.salidas || 0) + 1 }); };
+    document.addEventListener('visibilitychange', this.onVis);
+    this.onUp = () => { if (this.state.drag) this.setState({ drag: null }); }; window.addEventListener('pointerup', this.onUp);
+  }
+  componentWillUnmount() { clearInterval(this._rt); clearTimeout(this._sv); document.removeEventListener('visibilitychange', this.onVis); window.removeEventListener('pointerup', this.onUp); }
+  M() { return window.MED; }
+  maxSala(st) { const S = this.M() ? this.M().SALAS : []; let i = 0; while (i < S.length - 1 && st.rooms && st.rooms[S[i].id] && st.rooms[S[i].id].done) i++; return i; }
+  upd(ch, cb) { if (!this.state.st) return; const st = Object.assign({}, this.state.st, ch); this.setState({ st }, () => { if (!this.state.doc) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} this.guardar(); } if (cb) cb(); }); }
+  room(id) { const st = this.state.st || {}, R = (st.rooms || {})[id] || { seed: '', tries: {}, ok: {}, done: false, pts: 0 }; if (R.done && !R.niv && id !== 'proy') return Object.assign({}, R, { niv: { 1: Math.min(1, (R.pts || 1.4) / 1.4) } }); return R; }
+  setRoom(id, ch, cb) { const st = this.state.st, rooms = Object.assign({}, st.rooms); rooms[id] = Object.assign({}, this.room(id), ch); this.upd({ rooms }, cb); }
+  items(id) { const R = this.room(id), k = id + '|' + R.seed; this._ic = this._ic || {}; if (!this._ic[k]) this._ic[k] = this.M().gen(id, R.seed || 'doc'); return this._ic[k]; }
+  extra(st) { st = st || this.state.st || {}; let e = 0; Object.values(st.rooms || {}).forEach(r => { const v = r.niv || {}; e += 0.15 * ((v[2] || 0) + (v[3] || 0)); }); return r2(e); }
+  finNivel(id, n, sc) { if (this.state.doc) return; const R = this.room(id), niv = Object.assign({}, R.niv || {}); niv[n] = Math.max(niv[n] || 0, r2(sc)); this.setRoom(id, { niv, done: !!niv[1], pts: niv[1] ? r2(1.4 * niv[1]) : 0 }); }
+  snd(ok) { try { const A = this._ac || (this._ac = new (window.AudioContext || window.webkitAudioContext)()), o = A.createOscillator(), g = A.createGain(), t = A.currentTime; o.type = 'triangle'; o.frequency.setValueAtTime(ok ? 880 : 200, t); if (ok) o.frequency.setValueAtTime(1320, t + 0.08); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.3); } catch (e) {} }
+  nota(st) { st = st || this.state.st || {}; let n = this.extra(st); Object.values(st.rooms || {}).forEach(r => { n += r.pts || 0; }); n += (st.proy && st.proy.pts) || 0; const p = Object.keys(st.pistas || {}).length; return Math.max(0, Math.min(10, r2(n - 0.1 * p))); }
+  guardar() { const u = URL_(); if (!u) return; clearTimeout(this._sv); this._sv = setTimeout(() => { const st = this.state.st, M = this.M(); if (!st) return; const pr = st.proy || {}, P = M.PROY.find(x => x.id === pr.pid);
+    const det = M.SALAS.map(s => s.n + ' ' + (s.id === 'proy' ? fmt(pr.pts || 0) : fmt((st.rooms[s.id] || {}).pts || 0))).join(' · ');
+    const body = { modo: 'med', id: st.id, curso: '10mo', par: st.par, pc: st.pc, integrantes: st.integrantes, sala: this.maxSala(st) + 1, nota: this.nota(st), detalle: det, pistas: Object.keys(st.pistas || {}).length, salidas: st.salidas || 0, proyecto: P ? P.n : '', soporte: P ? ('agujero ' + pr.hw + '×' + pr.hh + ' · pared ' + pr.t + ' · espesor ' + pr.d + ' · W ' + pr.W + ' · H ' + pr.H) : '', just: pr.just || '', estado: st.done ? 'terminado' : 'jugando', avance: JSON.stringify(st) };
+    fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(() => this.setState({ envio: 'Avance guardado en la nube ✓' })).catch(() => this.setState({ envio: 'Sin internet: el avance queda en esta computadora.' })); }, 1200); }
+  async empezar() { const f = this.state.f, M = this.M(); if (!M) return;
+    if (f.a.trim().split(/\s+/).length < 2 || f.b.trim().split(/\s+/).length < 2) return this.setState({ msg: 'Escriban nombre y apellido de los dos integrantes.' });
+    const pc = parseInt(f.pc, 10); if (!(pc >= 1 && pc <= 40)) return this.setState({ msg: 'Escriban el número de su computadora.' });
+    const cod = f.cod.trim().toUpperCase(); if (!cod) return this.setState({ msg: 'Escriban el código de la sesión.' });
+    const u = URL_(); if (u) { this.setState({ msg: 'Verificando la sesión…' }); try { const r = JSON.parse(await (await fetch(u + '?t3ds=' + encodeURIComponent(cod) + '&t=' + Date.now())).text()); if (!r.abierta) return this.setState({ msg: 'La sesión todavía no está abierta. Esperen al docente.' }); if (!r.ok) return this.setState({ msg: 'El código de la sesión no es correcto.' }); } catch (e) { return this.setState({ msg: 'No hay conexión con la hoja de notas. Revisen el internet.' }); } }
+    else if (cod !== '1234') return this.setState({ msg: 'Modo demostración: el código es 1234.' });
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', id = 'MD-' + [...Array(5)].map(() => A[Math.floor(Math.random() * A.length)]).join(''), rooms = {};
+    M.SALAS.forEach(s => { rooms[s.id] = { seed: id + Math.random().toString(36).slice(2, 7), tries: {}, ok: {}, done: false, pts: 0 }; });
+    const st = { id, par: f.par, pc, integrantes: f.a.trim() + ' y ' + f.b.trim(), t0: Date.now(), rooms, pistas: {}, proy: { pid: '', hw: '', hh: '', t: 3, d: 5, W: '', H: '', just: '', fails: 0, done: false, pts: 0 }, salidas: 0, done: false };
+    this.setState({ st, vista: 'juego', sala: 0, tab: 'apr', msg: '', doc: false }, () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} this.guardar(); }); }
+  async continuar() { const c = this.state.f.cont.trim().toUpperCase().replace(/^MD(?=[A-Z0-9]{5}$)/, 'MD-'); if (!c) return this.setState({ msg: 'Escriban su código de pareja.' });
+    try { const L = JSON.parse(localStorage.getItem(KEY) || 'null'); if (L && L.id === c) return this.setState({ st: L, vista: L.done ? 'fin' : 'juego', sala: this.maxSala(L), msg: '' }); } catch (e) {}
+    const u = URL_(); if (!u) return this.setState({ msg: 'Ese código no está en esta computadora.' });
+    this.setState({ msg: 'Buscando…' }); try { const r = JSON.parse(await (await fetch(u + '?medid=' + encodeURIComponent(c) + '&t=' + Date.now())).text()); if (!r || !r.datos) return this.setState({ msg: 'No existe una pareja con ese código.' }); const st = r.datos; this.setState({ st, vista: st.done ? 'fin' : 'juego', sala: this.maxSala(st), msg: '' }, () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }); } catch (e) { this.setState({ msg: 'No se pudo conectar. Revisen el internet.' }); } }
+  docente() { if (this.state.f.clave !== String(CFG().clave || '1234')) return this.setState({ msg: 'Clave incorrecta.' }); const M = this.M(), rooms = {};
+    M.SALAS.forEach(s => { rooms[s.id] = { seed: 'doc', tries: {}, ok: {}, done: true, pts: 0 }; });
+    const e = M.EJ; this.setState({ doc: true, st: { id: 'DOCENTE', integrantes: 'Modo explicación', rooms, pistas: {}, proy: { pid: e.pid, hw: e.hw, hh: e.hh, t: e.t, d: e.d, W: e.hw + 2 * e.t, H: e.hh + 2 * e.t, just: 'El sensor UV mide 24 × 15 mm; dejamos 1 mm de holgura para que entre sin quedar flojo. Paredes de 3 mm resisten la impresión. Irá en el poste del patio, mirando al sol.', done: true, pts: 0 } }, vista: 'juego', sala: 0, tab: 'apr', msg: '' }); }
+  check(id, i) { const it = this.items(id)[i], k = id + i, R = this.room(id); if (R.ok[i]) return; const r = this.state.resp[k];
+    const x = it.k === 'mide' ? { cerrado: Math.abs((this.state.calv[k] == null ? 70 : this.state.calv[k]) - it.comp.w) < 0.001 } : null;
+    if (r == null || r === '') return this.setState({ fb: Object.assign({}, this.state.fb, { [k]: { ok: false, t: 'Primero respondan.' } }) });
+    const ok = this.M().ok(it, r, x), tries = Object.assign({}, R.tries, { [i]: (R.tries[i] || 0) + 1 }), oks = Object.assign({}, R.ok, ok ? { [i]: true } : {});
+    const t = ok ? '¡Correcto! ' + it.ex : it.k === 'mide' && !x.cerrado ? 'Primero cierren la mandíbula móvil hasta que toque la pieza.' : tries[i] >= 2 ? 'Todavía no. ' + (this.state.st.pistas[k] ? it.ex : 'Revisen otra vez o pidan una pista.') : 'Todavía no. Lean de nuevo con calma.';
+    const its = this.items(id), done = its.every((_, j) => oks[j]); let pts = R.pts;
+    if (done) { const sc = its.map((_, j) => { const n = tries[j] || 1; return n === 1 ? 1 : n === 2 ? 0.6 : 0.3; }); pts = r2(1.4 * sc.reduce((a, b) => a + b, 0) / sc.length); }
+    this.setState({ fb: Object.assign({}, this.state.fb, { [k]: { ok, t } }) }); this.setRoom(id, { tries, ok: oks, done, pts }); }
+  calEl(k, v, piece, opts) { const M = this.M(), drag = this.state.drag === k, mark = opts && opts.mark, lock = opts && opts.lock;
+    const setV = (e, el) => { const r = el.getBoundingClientRect(), mm = M.mmDesdeX((e.clientX - r.left) / r.width); let nv = Math.round(Math.max(piece ? piece.w : 0.5, Math.min(78, mm)) * 10) / 10; if (piece && mm <= piece.w + 0.4) nv = piece.w; this.setState({ calv: Object.assign({}, this.state.calv, { [k]: nv }) }); };
+    const cerr = piece && Math.abs(v - piece.w) < 0.001;
+    return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+      React.createElement('div', { onPointerDown: lock ? null : e => { e.preventDefault(); this.setState({ drag: k }); setV(e, e.currentTarget); }, onPointerMove: lock ? null : e => { if (this.state.drag === k) setV(e, e.currentTarget); }, style: { cursor: lock ? 'default' : drag ? 'grabbing' : 'grab', touchAction: 'none' }, dangerouslySetInnerHTML: { __html: M.svg.calibre(v, { piece, drag, mark }) } }),
+      React.createElement('div', { style: { display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' } },
+        React.createElement('div', { style: { flex: '1 1 220px', maxWidth: 320, border: '2px solid #2456b8', borderRadius: 10, overflow: 'hidden', background: '#fff' }, dangerouslySetInnerHTML: { __html: M.svg.calibre(v, { zoom: true, piece, mark }) } }),
+        React.createElement('div', { style: { fontSize: 13, color: '#334', lineHeight: 1.4, flex: '1 1 160px' } }, React.createElement('b', null, '🔍 Lupa del nonio'), React.createElement('br'), lock ? 'Lean la medida.' : piece ? (cerr ? '✅ La mandíbula toca la pieza. ¡Ahora lean la medida!' : '↔ Arrastren la mandíbula móvil hacia la pieza.') : '↔ Arrastren la mandíbula móvil para practicar.')));
+  }
+  html(ps) { return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 10, fontSize: 16, lineHeight: 1.5, color: '#dbe5f0' } }, ...ps.map((p, i) => React.createElement('div', { key: i, style: { display: 'grid', gridTemplateColumns: '18px minmax(0,1fr)', gap: 8 } }, React.createElement('div', { style: { color: '#f0c419', fontWeight: 800 } }, '›'), React.createElement('div', { dangerouslySetInnerHTML: { __html: p } })))); }
+  svgEl(s, st) { return React.createElement('div', { style: st || {}, dangerouslySetInnerHTML: { __html: s } }); }
+  figura(id, cual) { const M = this.M(), S = M.svg, e = M.EJ, P0 = Object.assign({}, e, { W: e.hw + 2 * e.t, H: e.hh + 2 * e.t });
+    const tit = t => React.createElement('div', { style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: '.12em', fontWeight: 700, color: '#2456b8' } }, t);
+    if (id === 'cal') return cual === 'ej' ? React.createElement('div', null, tit('LECTURA: 17,6 MM (RAYA 6 EN ROJO)'), this.calEl('ej', 17.6, null, { lock: true, mark: true })) : React.createElement('div', null, tit('PRUEBEN EL CALIBRADOR'), this.calEl('exp', this.state.calv.exp, null, { mark: this.state.doc }));
+    if (id === 'vis') { const hm = [[2, 1, 1], [1, 0, 1], [3, 1, 0]]; return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, tit('PIEZA Y SUS TRES VISTAS'), this.svgEl(S.iso(hm)), React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8, textAlign: 'center', fontSize: 12, fontWeight: 700 } }, ...['frontal', 'superior', 'lateral'].map(c => React.createElement('div', { key: c }, this.svgEl(S.vista(hm, c, { w: 110 })), c.toUpperCase())))); }
+    if (id === 'cot') return React.createElement('div', null, tit('SOPORTE ACOTADO (FRENTE)'), this.svgEl(S.placa(P0)));
+    if (id === 'proy') return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, tit('EJEMPLO: SOPORTE DEL SENSOR UV'), this.svgEl(S.soporteIso(e, M.PROY[0].c)), this.svgEl(S.soporte3v(e)));
+    if (id === 'esc') { const bx = (w, h, x, lab, col) => `<rect x="${x}" y="${150 - h}" width="${w}" height="${h}" fill="${col}" stroke="#13202e" stroke-width="1.5"/><text x="${x + w / 2}" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#13202e" font-family="Arial">${lab}</text>`;
+      return React.createElement('div', null, tit('LA MISMA PIEZA EN TRES ESCALAS'), this.svgEl(`<svg viewBox="0 0 400 185" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">${bx(34.3 * 1.6, 26.7 * 1.6, 10, 'Arduino 1:2', '#cfe3f5')}${bx(68.6 * 1.6, 53.3 * 1.6, 90, 'Arduino 1:1', '#9fd8cf')}${bx(5 * 2 * 1.6 * 2.4, 8.6 * 2 * 1.6 * 2.4, 230, 'LED a 2:1', '#ffcdd2')}<text x="10" y="18" font-size="12" fill="#5b6b7c" font-family="Arial">Arduino UNO 68,6 × 53,3 mm · LED 5 mm</text></svg>`)); }
+    return React.createElement('div', null, tit('UNIDADES'), this.svgEl(`<svg viewBox="0 0 400 140" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="40" width="380" height="40" fill="#ffe082" stroke="#13202e"/>${[...Array(39)].map((_, i) => `<line x1="${20 + i * 9.5}" y1="80" x2="${20 + i * 9.5}" y2="${i % 10 === 0 ? 58 : i % 5 === 0 ? 66 : 72}" stroke="#13202e"/>`).join('')}${[0, 1, 2, 3].map(i => `<text x="${20 + i * 95}" y="54" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial">${i}</text>`).join('')}<text x="20" y="110" font-size="13" font-family="Arial" fill="#13202e">1 raya pequeña = 1 mm · 10 rayas = 1 cm</text><text x="20" y="130" font-size="13" font-family="Arial" fill="#13202e">1 m = 100 cm = 1000 mm</text></svg>`)); }
+  itemFig(id, i, it) { const M = this.M(), S = M.svg, k = id + i, R = this.room(id), lock = !!R.ok[i] || this.state.doc;
+    if (it.k === 'cal') return this.calEl(k, it.v, null, { lock: true, mark: lock });
+    if (it.k === 'mide') { const v = lock ? it.comp.w : (this.state.calv[k] == null ? 70 : this.state.calv[k]); return this.calEl(k, v, it.comp, { lock }); }
+    if (it.k === 'vista') return this.svgEl(S.iso(it.hm, { w: 230 }));
+    if (it.fig && it.fig.placa) return this.svgEl(S.placa(it.fig.placa));
+    return null; }
+  ficha() { const st = this.state.st, M = this.M(), pr = st.proy, P = M.PROY.find(x => x.id === pr.pid), e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), PP = { hw: M.num(pr.hw), hh: M.num(pr.hh), t: M.num(pr.t), d: M.num(pr.d) };
+    const row = (a, b) => `<tr><td style="border:1px solid #999;padding:5px 8px;font-weight:700;background:#eef2f8">${a}</td><td style="border:1px solid #999;padding:5px 8px">${b}</td></tr>`, logo = new URL('logo-providencia.png', location.href).href;
+    const sal = M.SALAS.map(s => row(s.n, s.id === 'proy' ? fmt(pr.pts || 0) + ' / 3' : fmt((st.rooms[s.id] || {}).pts || 0) + ' / 1,4')).join('');
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Boceto acotado · ${e(P ? P.n : '')}</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;max-width:760px;margin:18px auto"><div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #0a1a3a;padding-bottom:8px"><img src="${logo}" style="height:60px" alt=""><div><div style="font-size:10pt;letter-spacing:.06em">UNIDAD EDUCATIVA PARTICULAR «LA PROVIDENCIA» · ROBÓTICA · 10MO EGB</div><div style="font-size:17pt;font-weight:800">BOCETO ACOTADO DEL SOPORTE</div></div></div>
+<table style="border-collapse:collapse;width:100%;margin:10px 0">${row('Integrantes', e(st.integrantes))}${row('Paralelo · PC', '10mo ' + e(st.par) + ' · computadora ' + e(st.pc))}${row('Proyecto Smart Campus', e(P ? P.n : ''))}${row('Componente', e(P ? P.c.n + ' · ' + M.f1(P.c.w) + ' × ' + M.f1(P.c.h) + ' mm' : ''))}${row('Soporte', 'Agujero ' + e(pr.hw) + ' × ' + e(pr.hh) + ' mm · pared ' + e(pr.t) + ' mm · espesor ' + e(pr.d) + ' mm · W = ' + e(pr.W) + ' mm · H = ' + e(pr.H) + ' mm')}${row('Fecha', new Date().toLocaleDateString('es-EC'))}</table>
+<div style="display:flex;gap:10px;align-items:center"><div style="flex:1">${M.svg.soporte3v(PP, { w: 470 })}</div><div style="width:220px">${M.svg.soporteIso(PP, P && P.c)}</div></div>
+<h3 style="margin:10px 0 4px">Justificación del diseño</h3><p style="margin:0;line-height:1.45">${e(pr.just)}</p>
+<h3 style="margin:12px 0 4px">Calificación</h3><table style="border-collapse:collapse;width:100%">${sal}${row('Pistas usadas', Object.keys(st.pistas || {}).length + ' (−0,1 c/u)')}${row('NOTA FINAL', '<b>' + fmt(this.nota()) + ' / 10</b>')}</table>
+<p style="font-size:9.5pt;color:#555;margin-top:10px">Código de pareja: ${e(st.id)} · Próxima clase: modelar este soporte en Tinkercad 3D con estas medidas.</p></body></html>`; }
+  bajar(tipo) { const html = this.ficha(); if (tipo === 'doc') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/msword' })); a.download = 'Boceto soporte - ' + this.state.st.id + '.doc'; document.body.appendChild(a); a.click(); a.remove(); return; }
+    const w = window.open('', '_blank'); if (!w) return; w.document.write(html.replace('</body>', '<' + SC + '>window.onload=function(){setTimeout(function(){window.print()},500)}</' + SC + '></body>')); w.document.close(); }
+  checkProy() { const st = this.state.st, M = this.M(), pr = st.proy, P = M.PROY.find(x => x.id === pr.pid); if (!P) return;
+    const PP = { hw: M.num(pr.hw) || 0, hh: M.num(pr.hh) || 0, t: M.num(pr.t) || 0, d: M.num(pr.d) || 0, W: pr.W, H: pr.H, just: pr.just }, R = M.reglas(PP, P.c), all = R.every(x => x.ok);
+    if (all) { const pts = r2(Math.max(1.5, 3 - 0.25 * (pr.fails || 0))); this.upd({ proy: Object.assign({}, pr, { done: true, pts, chk: true }) }, () => { if (M.SALAS.every(s => s.id === 'proy' || (this.state.st.rooms[s.id] || {}).done)) this.upd({ done: true }); }); }
+    else this.upd({ proy: Object.assign({}, pr, { fails: (pr.fails || 0) + 1, chk: true }) }); }
+  renderVals() {
+    const s = this.state, M = this.M(), out = {}, S = M ? M.SALAS : [];
+    out.vLogin = s.vista === 'login' || !M || !s.st; out.vJuego = !out.vLogin && s.vista === 'juego'; out.vFin = !out.vLogin && s.vista === 'fin';
+    out.salasLogin = S.map(x => ({ ico: x.ico, n: x.n, col: x.col }));
+    out.tabsLogin = [['nueva', 'Nueva pareja'], ['cont', 'Continuar'], ['doc', 'Docente']].map(([k, n]) => ({ n, bg: s.lt === k ? '#f0c419' : 'transparent', fg: s.lt === k ? '#0a1a3a' : '#9fb3c8', go: () => this.setState({ lt: k, msg: '' }) }));
+    out.lNueva = s.lt === 'nueva'; out.lCont = s.lt === 'cont'; out.lDoc = s.lt === 'doc'; out.f = s.f; out.msg = s.msg; out.msgVis = !!s.msg;
+    out.set = {}; ['a', 'b', 'par', 'pc', 'cod', 'cont', 'clave'].forEach(k => { out.set[k] = e => this.setState({ f: Object.assign({}, this.state.f, { [k]: e.target.value }) }); });
+    out.empezar = () => this.empezar(); out.continuar = () => this.continuar(); out.docente = () => this.docente();
+    out.salir = () => { if (s.doc || window.confirm('¿Salir? Su avance queda guardado con el código ' + (s.st || {}).id + '.')) this.setState({ vista: 'login', st: s.doc ? null : s.st, doc: false, lt: s.doc ? 'nueva' : 'cont', f: Object.assign({}, s.f, { cont: s.doc ? '' : (s.st || {}).id || '' }) }); };
+    const st = s.st || { rooms: {}, pistas: {}, proy: {} }, doc = s.doc;
+    out.hud = { quien: (st.integrantes || '') + (st.par ? ' · 10mo ' + st.par + ' · PC ' + st.pc : ''), id: st.id || '', nota: doc ? '—' : fmt(this.nota()), docVis: doc,
+      bat: S.map(x => { const d = x.id === 'proy' ? (st.proy || {}).done : (st.rooms[x.id] || {}).done; return { bg: d && !doc ? x.col : '#1b2f4d', sh: d && !doc ? '0 0 10px ' + x.col : 'none' }; }) };
+    if (!M || !s.st) { out.rail = []; out.R = { tabs: [], items: [] }; out.P = { proys: [], campos: [], reglas: [] }; out.fin = { det: [] }; return out; }
+    const hecha = x => x.id === 'proy' ? st.proy.done : (st.rooms[x.id] || {}).done, abierta = i => doc || i === 0 || hecha(S[i - 1]);
+    out.rail = S.map((x, i) => { const ab = abierta(i), d = hecha(x) && !doc, act = s.sala === i; return { ico: ab ? x.ico : '🔒', n: x.n, num: i + 1, col: x.col, est: d ? '✓ ' + fmt(x.id === 'proy' ? st.proy.pts : st.rooms[x.id].pts) : act ? '●' : '', bd: act ? x.col : '#23446c', bg: act ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.02)', op: ab ? 1 : 0.45, cur: ab ? 'pointer' : 'not-allowed', go: () => { if (ab) this.setState({ sala: i, tab: hecha(x) && !doc ? 'reto' : 'apr' }); } }; });
+    const X = S[s.sala], R = { num: s.sala + 1, n: X.n, ico: X.ico, col: X.col, hab: X.hab.toUpperCase() };
+    R.tabs = [['apr', '📘 Aprende'], ['ej', '✅ Ejemplo'], ['reto', '🎯 Reto']].map(([k, n]) => ({ n, bg: s.tab === k ? X.col : 'transparent', fg: s.tab === k ? '#0a1a3a' : '#c7d4e2', go: () => this.setState({ tab: k }) }));
+    R.vApr = s.tab === 'apr'; R.vEj = s.tab === 'ej'; R.vReto = s.tab === 'reto'; R.irEj = () => this.setState({ tab: 'ej' }); R.irReto = () => this.setState({ tab: 'reto' });
+    R.aprT = X.apr.t; R.aprEl = this.html(X.apr.ps); R.ejT = X.ej.t; R.ejEl = this.html(X.ej.ps.map((p, i) => '<b>Paso ' + (i + 1) + '.</b> ' + p));
+    R.aprFig = this.figura(X.id, 'apr'); R.ejFig = this.figura(X.id, 'ej');
+    R.vItems = X.id !== 'proy'; R.vProy = X.id === 'proy'; R.items = []; R.doneVis = false;
+    if (X.id !== 'proy' && window.MED_J) { const Rm = this.room(X.id), niv = Rm.niv || {}, J = window.MED_J.make(React), CMP = { unid: J.Cinta, cal: J.Calidad, esc: J.Copia, vis: J.Rayos, cot: J.Planos }[X.id];
+      const def = doc ? 1 : !niv[1] ? 1 : !niv[2] ? 2 : 3, cur = (s.niv[X.id] || def), rep = (s.rep[X.id + cur] || 0);
+      R.niveles = [1, 2, 3].map(n => { const lk = !doc && n > 1 && !niv[n - 1], d = niv[n] != null; return { tag: ['NIVEL 1 · OBLIGATORIO', 'NIVEL 2 · PUNTOS EXTRA', 'NIVEL 3 · PUNTOS EXTRA'][n - 1], n: (lk ? '🔒 ' : d ? '✓ ' : '') + ['Aprendiz', 'Técnico', 'Ingeniero'][n - 1], sub: d ? 'Logrado: ' + Math.round(niv[n] * 100) + ' %' + (n > 1 ? ' · +' + fmt(0.15 * niv[n]) : ' · ' + fmt(1.4 * niv[n]) + ' / 1,4') : lk ? 'Completen el nivel anterior' : 'Jugar ahora', col: ['#5fd0e8', '#f0c419', '#ff8f6b'][n - 1], bd: cur === n ? X.col : '#23446c', bg: cur === n ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.02)', op: lk ? 0.45 : 1, cur: lk ? 'not-allowed' : 'pointer', go: () => { if (!lk) this.setState({ niv: Object.assign({}, this.state.niv, { [X.id]: n }) }); } }; });
+      R.juego = CMP ? React.createElement(CMP, { key: X.id + cur + rep + (Rm.seed || ''), nivel: cur, seed: (Rm.seed || 'doc') + 'r' + rep, doc, snd: k => this.snd(k === 'ok'), onFin: sc => this.finNivel(X.id, cur, sc) }) : null;
+      R.repVis = niv[cur] != null && !doc; R.rep = () => this.setState({ rep: Object.assign({}, this.state.rep, { [X.id + cur]: rep + 1 }) });
+      R.doneVis = !!Rm.done && !doc; R.doneT = s.sala < 4 ? '¡Estación superada! Se abrió la sala ' + (s.sala + 2) : '¡Estación superada! Se abrió el taller del proyecto'; R.doneD = 'Nivel Aprendiz: ' + fmt(Rm.pts) + ' / 1,4 · Pueden subir a Técnico e Ingeniero por puntos extra, o seguir.'; R.sigT = 'Ir a la sala ' + (s.sala + 2) + ' →'; R.sig = () => this.setState({ sala: s.sala + 1, tab: 'apr' }); }
+    if (false) { const Rm = this.room(X.id), its = this.items(X.id);
+      R.items = its.map((it, i) => { const k = X.id + i, okd = !!Rm.ok[i] || doc, fb = s.fb[k], val = doc ? (it.k === 'mc' || it.k === 'vista' ? it.a : M.f1(it.a)) : s.resp[k], tr = Rm.tries[i] || 0, setR = v => this.setState({ resp: Object.assign({}, this.state.resp, { [k]: v }) });
+        const o = { num: i + 1, q: it.q, nbg: okd ? '#7fe0a0' : X.col, bd: okd ? '#7fe0a0' : fb && !fb.ok ? '#e57373' : '#23446c', fig: this.itemFig(X.id, i, it), isOp: it.k === 'mc' || it.k === 'vista', isNum: it.k === 'num' || it.k === 'cal' || it.k === 'mide', u: it.u || '', lock: okd };
+        o.figVis = !!o.fig; o.opMin = it.k === 'vista' ? '110px' : '200px'; o.ops = [];
+        if (o.isOp) { const L = it.k === 'vista' ? it.ops : it.o; o.ops = L.map((op, j) => { const key = it.k === 'vista' ? j : op, sel = val === key, good = okd && key === it.a;
+          return { bd: good ? '#7fe0a0' : sel ? '#f0c419' : '#2b4a70', bg: good ? 'rgba(127,224,160,.16)' : sel ? 'rgba(240,196,25,.14)' : '#0d2240', fg: '#fff', el: it.k === 'vista' ? React.createElement('div', { style: { background: '#fff', borderRadius: 8, padding: 4 }, dangerouslySetInnerHTML: { __html: M.svg.vista(op, it.cual, { w: 100 }) } }) : op, go: () => { if (!okd) setR(key); } }; }); }
+        o.val = val == null ? '' : val; o.set = e => setR(e.target.value); o.ibd = okd ? '#7fe0a0' : '#2b4a70';
+        o.check = () => this.check(X.id, i); o.btnVis = !okd; o.pistaVis = !okd && tr >= 1 && !st.pistas[k] && !doc; o.pista = () => this.upd({ pistas: Object.assign({}, st.pistas, { [k]: true }) }, () => this.setState({ fb: Object.assign({}, this.state.fb, { [k]: { ok: false, t: 'Pista: ' + it.ex } }) }));
+        o.tries = doc ? '' : tr ? tr + (tr === 1 ? ' intento' : ' intentos') : '';
+        const t = doc ? 'Respuesta: ' + (it.k === 'vista' ? 'opción ' + (it.a + 1) : typeof it.a === 'number' ? M.f1(it.a) + ' ' + it.u : it.a) + '. ' + it.ex : fb ? fb.t : okd ? '¡Correcto! ' + it.ex : '';
+        o.fbVis = !!t; o.fb = t; o.fbBg = okd ? 'rgba(127,224,160,.14)' : 'rgba(229,115,115,.14)'; o.fbC = okd ? '#a8f0c4' : '#ffc4c0'; return o; });
+      R.doneVis = Rm.done && !doc; R.doneT = s.sala < 4 ? '¡Sala completa! Se abrió la puerta de la sala ' + (s.sala + 2) : '¡Sala completa! Se abrió el taller del proyecto'; R.doneD = 'Puntaje de esta sala: ' + fmt(Rm.pts) + ' / 1,4'; R.sigT = 'Ir a la sala ' + (s.sala + 2) + ' →'; R.sig = () => this.setState({ sala: s.sala + 1, tab: 'apr' }); }
+    const pr = st.proy || {}, Pj = M.PROY.find(x => x.id === pr.pid), lockP = doc || !!pr.done, setP = ch => { if (!lockP) this.upd({ proy: Object.assign({}, this.state.st.proy, ch, { chk: false }) }); };
+    const P = { proys: M.PROY.map(p => ({ n: p.n, bd: pr.pid === p.id ? '#f0a726' : '#2b4a70', bg: pr.pid === p.id ? 'rgba(240,167,38,.2)' : '#0d2240', fg: '#fff', go: () => setP({ pid: p.id }) })), sel: !!Pj, lock: lockP, campos: [], reglas: [] };
+    if (Pj) { P.compN = Pj.c.n; P.compD = M.f1(Pj.c.w) + ' × ' + M.f1(Pj.c.h) + ' mm';
+      const F = [['hw', 'Ancho del agujero', 'componente + holgura', 0.5], ['hh', 'Alto del agujero', 'componente + holgura', 0.5], ['t', 'Pared', 'de 2 a 6 mm', 0.5], ['d', 'Espesor de la placa', 'de 3 a 10 mm', 1], ['W', 'Ancho total W', 'calcúlenlo: pared + agujero + pared', 0.5], ['H', 'Alto total H', 'calcúlenlo: pared + agujero + pared', 0.5]];
+      const RG = M.reglas({ hw: M.num(pr.hw) || 0, hh: M.num(pr.hh) || 0, t: M.num(pr.t) || 0, d: M.num(pr.d) || 0, W: pr.W, H: pr.H, just: pr.just }, Pj.c);
+      const bad = { hw: !RG[0].ok, hh: !RG[0].ok, t: !RG[1].ok, d: !RG[2].ok, W: !RG[3].ok, H: !RG[3].ok };
+      P.campos = F.map(([k, n, ay, stp]) => ({ n, ay, v: pr[k] == null ? '' : String(pr[k]).replace('.', ','), lock: lockP, bd: pr.chk && bad[k] ? '#e57373' : pr.done ? '#7fe0a0' : '#2b4a70', set: e => setP({ [k]: e.target.value }), menos: () => setP({ [k]: Math.max(0, r2((M.num(pr[k]) || 0) - stp)) }), mas: () => setP({ [k]: r2((M.num(pr[k]) || 0) + stp) }) }));
+      P.just = pr.just || ''; P.setJust = e => setP({ just: e.target.value }); const nj = String(pr.just || '').trim().length; P.cnt = nj + ' / 60 letras'; P.cntC = nj >= 60 ? '#7fe0a0' : '#ffd166';
+      const PP = { hw: M.num(pr.hw) || Pj.c.w, hh: M.num(pr.hh) || Pj.c.h, t: M.num(pr.t) || 2, d: M.num(pr.d) || 4 }; P.iso = this.svgEl(M.svg.soporteIso(PP, Pj.c)); P.v3 = this.svgEl(M.svg.soporte3v(PP));
+      const g1 = PP.hw - Pj.c.w, g2 = PP.hh - Pj.c.h; P.fitT = g1 < 0 || g2 < 0 ? '✗ El componente NO entra (borde rojo)' : g1 < 0.5 || g2 < 0.5 ? '⚠ Entra muy ajustado: no cabrá al imprimir' : g1 > 2 || g2 > 2 ? '⚠ Queda flojo: el agujero es muy grande' : '✓ Entra con la holgura correcta'; P.fitC = g1 < 0 || g2 < 0 ? '#c62828' : g1 < 0.5 || g2 < 0.5 || g1 > 2 || g2 > 2 ? '#b26a00' : '#1b7f3b';
+      P.btnVis = !lockP; P.check = () => { this.setState({ print: Date.now() }); setTimeout(() => this.checkProy(), 4300); }; P.imp = window.MED_J ? React.createElement(window.MED_J.make(React).Impresora, { key: 'imp' + s.print, P: PP, comp: Pj.c, run: s.print }) : null; P.regVis = !!pr.chk || doc; P.reglas = RG.map(g => ({ t: g.t, d: g.d, m: g.m, mVis: !g.ok, mk: g.ok ? '✓' : '✗', c: g.ok ? '#7fe0a0' : '#e57373', bg: g.ok ? 'rgba(127,224,160,.10)' : 'rgba(229,115,115,.10)' })); }
+    out.P = P; if (!P.imp) P.imp = null; if (X.id === 'proy') { R.doneVis = !!pr.done && !doc; R.doneT = '¡Diseño aprobado! Fábrica completada'; R.doneD = 'Puntaje del proyecto: ' + fmt(pr.pts || 0) + ' / 3. Descarguen su boceto acotado.'; R.sigT = 'Ver mi nota y el boceto →'; R.sig = () => this.setState({ vista: 'fin' }); }
+    out.R = R;
+    out.fin = { quien: st.integrantes, nota: fmt(this.nota()), id: st.id, envio: URL_() ? (s.envio || 'Guardando…') : 'Modo demostración: la nota no se envía.', pdf: () => this.bajar('pdf'), doc: () => this.bajar('doc'), volver: () => this.setState({ vista: 'juego' }),
+      det: S.map(x => ({ n: x.ico + ' ' + x.n, v: x.id === 'proy' ? fmt(pr.pts || 0) + ' / 3' : fmt((st.rooms[x.id] || {}).pts || 0) + ' / 1,4' })).concat([{ n: '⭐ Puntos extra (niveles Técnico e Ingeniero)', v: '+' + fmt(this.extra()) }]) };
+    return out;
+  }
+}
+</script>
+</body>
+</html>

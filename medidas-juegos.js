@@ -22,7 +22,7 @@
         D({ fontSize: 15, lineHeight: 1.45, color: '#c7d4e2' }, ins),
         G.r.fin ? D({ animation: 'mdPop .5s', background: 'rgba(127,224,160,.14)', border: '2px solid #7fe0a0', borderRadius: 14, padding: 16, textAlign: 'center', fontFamily: HEAD, fontSize: 22, color: '#7fe0a0' }, '✓ Nivel superado · ' + Math.round(G.r.sc.reduce((a, b) => a + b, 0) / G.r.sc.length * 100) + ' %') : body,
         G.r.fb ? D({ borderRadius: 10, padding: '10px 12px', fontSize: 14, fontWeight: 600, lineHeight: 1.45, background: G.r.fb.ok ? 'rgba(127,224,160,.15)' : 'rgba(229,115,115,.15)', color: G.r.fb.ok ? '#a8f0c4' : '#ffc4c0', animation: G.r.fb.ok ? 'mdPop .35s' : 'mdShake .35s' }, G.r.fb.t) : null,
-        p.doc && extra ? D({ borderRadius: 10, padding: '8px 12px', fontSize: 13, background: 'rgba(95,208,232,.12)', color: '#9fe3f2' }, '🧑‍🏫 Solución: ' + extra) : null);
+        (p.doc || p.ayuda) && extra && !G.r.fin ? D({ borderRadius: 10, padding: '8px 12px', fontSize: 14, fontWeight: 700, background: p.doc ? 'rgba(95,208,232,.12)' : 'rgba(240,196,25,.14)', color: p.doc ? '#9fe3f2' : '#ffe58a' }, (p.doc ? '🧑‍🏫 Solución: ' : '💡 Ayuda: ') + extra) : null);
     }
     const rngP = p => M.H(M.rng('j' + p.nivel + p.seed));
 

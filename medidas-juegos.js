@@ -53,7 +53,7 @@
     // ===== 2 · CONTROL DE CALIDAD (calibrador) =====
     const PZS = [['Eje de motor', 'acero', '#9aa3ad'], ['Rueda dentada', 'nylon', '#f0a726'], ['Barra del kit', 'aluminio', '#5fd0e8'], ['Separador', 'bronce', '#c9a227'], ['Tope impreso', 'PLA', '#ff6f91']];
     function Calidad(p) { const [D0] = useState(() => { const H = rngP(p);
-        return [...Array(p.nivel === 3 ? 4 : 3)].map(() => { const z = H.pick(PZS), N = p.nivel === 2 ? H.int(12, 40) : H.int(14, 62), mala = H.int(0, 2) === 0, dlt = mala ? H.pick([-0.6, -0.4, 0.4, 0.5, 0.7]) : H.pick([-0.1, 0, 0.1, 0.2, -0.2]);
+        return [...Array(p.nivel === 3 ? 4 : 3)].map(() => { const z = H.pick(PZS), N = p.nivel === 2 ? H.int(12, 40) : H.int(14, 62), mala = H.int(0, 2) === 0, dlt = mala ? H.pick([-0.6, -0.4, 0.4, 0.5, 0.7]) : H.pick([-0.1, 0, 0.1]);
           return { z, N, w: p.nivel === 3 ? Math.round((H.int(60, 1100) / 20) * 100) / 100 : Math.round((N + dlt) * 10) / 10 }; }); });
       const G = { n: D0.length, r: useRondas(D0.length, p) }, it = D0[Math.min(G.r.i, D0.length - 1)], fine = p.nivel === 3, inter = p.nivel === 2;
       const [v, setV] = useState(inter ? 3 : 70), [dr, setDr] = useState(false), [val, setVal] = useState(''), [dec, setDec] = useState(null);
@@ -67,10 +67,10 @@
         D({ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }, h('div', { style: { flex: '1 1 240px', maxWidth: 340, border: '2px solid #2456b8', borderRadius: 10, overflow: 'hidden', background: '#fff' }, dangerouslySetInnerHTML: { __html: M.svg.calibre(vv, Object.assign({}, o, { zoom: true })) } }),
           D({ flex: '1 1 160px', fontSize: 13, color: '#24324a', lineHeight: 1.4 }, h('b', null, '🔍 Lupa del nonio'), h('br'), fine ? 'Nonio de 20 divisiones: cada raya vale 0,05 mm.' : cont ? '✅ Las mandíbulas tocan la pieza. Lean la medida.' : inter ? '↔ Abran las mandíbulas de arriba hasta tocar las paredes del tubo.' : '↔ Cierren la mandíbula móvil hasta tocar la pieza.')));
       const ficha = D({ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', background: '#0f2442', borderRadius: 12, padding: 10, border: '1px dashed #5fd0e8' }, D({ fontSize: 26 }, '📋'), D({ flex: 1, minWidth: 200, fontSize: 14, color: '#c7d4e2' }, h('b', { style: { color: '#fff' } }, it.z[0] + ' (' + it.z[1] + ')'), h('br'), fine ? 'Lectura de precisión para el informe de calidad.' : 'El plano pide ' + (inter ? 'diámetro interior ' : 'medida ') + it.N + ' mm ± 0,2 mm. Se acepta entre ' + f1(it.N - 0.2) + ' y ' + f1(it.N + 0.2) + ' mm.'));
-      const okMed = Math.abs((num(val) ?? -1) - it.w) <= (fine ? 0.026 : 0.051), okDec = fine || (dec === (Math.abs(it.w - it.N) <= 0.2001));
+      const okMed = Math.abs((num(val) ?? -1) - it.w) <= (fine ? 0.051 : 0.101), okDec = fine || (dec === (Math.abs(it.w - it.N) <= 0.2001));
       const check = () => { if (!fine && !cont) return G.r.resp(false, '', inter ? 'Primero abran las mandíbulas hasta tocar las paredes del tubo.' : 'Primero cierren el calibrador sobre la pieza.');
-        if (!okMed) return G.r.resp(false, '', 'La lectura no es correcta.', 'Enteros antes del cero del nonio y luego la raya que coincide: ' + f1(it.w) + ' mm.');
-        if (!okDec) return G.r.resp(false, '', 'Midieron bien, pero la decisión no es correcta.', f1(it.w) + ' mm está ' + (Math.abs(it.w - it.N) <= 0.2001 ? 'dentro' : 'fuera') + ' de la tolerancia.');
+        if (!okMed) return G.r.resp(false, '', 'La lectura no es correcta. Usen la lupa: busquen la raya del nonio que queda en línea recta con una raya de arriba.', 'La lectura correcta es ' + f1(it.w) + ' mm.');
+        if (!okDec) return G.r.resp(false, '', 'Midieron bien, pero la decisión no es correcta. Comparen con el rango permitido del plano.', f1(it.w) + ' mm está ' + (Math.abs(it.w - it.N) <= 0.2001 ? 'dentro' : 'fuera') + ' de la tolerancia.');
         G.r.resp(true, fine ? 'Lectura: ' + f1(it.w) + ' mm ✓' : f1(it.w) + ' mm → pieza ' + (dec ? 'ACEPTADA ✅' : 'RECHAZADA ❌')); };
       const tit = ['', 'Control de calidad · medidas exteriores', 'Control de calidad · medidas interiores', 'Laboratorio de precisión · 0,05 mm'][p.nivel];
       const ins = ['', 'Midan cada pieza con las mandíbulas grandes, lean el calibrador y decidan si la pieza cumple el plano.', 'Para medir agujeros y tubos se usan las mandíbulas pequeñas de arriba. Ábranlas hasta tocar las paredes por dentro.', 'Este calibrador tiene un nonio de 20 rayas: cada raya vale 0,05 mm. Busquen la raya que coincide exactamente.'][p.nivel];

@@ -11,12 +11,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<style>html,body{margin:0;color-scheme:light;background:#0a1a3a;font-family:'Nunito',system-ui,sans-serif;color:#13202e}a{color:#f0c419}a:hover{color:#fff}input,button,select,textarea{font-family:inherit;color:#13202e}input,select,textarea{background:#fff}input[type=range]{accent-color:#f0c419}</style>
+<style>html,body{margin:0;color-scheme:light;background:#0a1a3a;font-family:'Nunito',system-ui,sans-serif;color:#13202e}a{color:#f0c419}a:hover{color:#fff}input,button,select,textarea{font-family:inherit;color:#13202e}input,select,textarea{background:#fff}input[type=range]{accent-color:#f0c419}body{background:radial-gradient(1200px 600px at 20% -10%,#1d3f8f 0%,#0a1a3a 55%,#06102a 100%) fixed}@keyframes cf{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}</style>
 <script src="./config.js"></script>
 <script src="./medidas-motor.js"></script>
 <script src="./inventos-juegos.js"></script>
 <script src="./inventos-banco.js"></script>
 <script src="./medidas-banco.js"></script>
+<script src="./robot-banco.js"></script>
+<script src="./retos-extra.js"></script>
+<script src="./metodo.js"></script>
 </helmet>
 
 <div style="min-height:100vh;background:radial-gradient(circle at 20% 0%,#1d3a6e 0%,#0a1a3a 55%);display:flex;flex-direction:column">
@@ -30,6 +33,9 @@
 <sc-if value="{{ hud.vis }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
 <div style="background:rgba(255,255,255,.1);border:2px solid #f0c419;border-radius:14px;padding:6px 12px;font-weight:900;white-space:nowrap">⭐ {{ hud.nota }} / 10</div>
+<div style="background:rgba(255,210,63,.15);border:2px solid #ffd23f;border-radius:14px;padding:6px 12px;font-weight:900;white-space:nowrap;color:#ffd23f">🪙 {{ hud.mon }}</div>
+<div style="background:rgba(255,255,255,.08);border:2px solid {{ hud.rangoC }};color:{{ hud.rangoC }};border-radius:14px;padding:6px 12px;font-weight:900;white-space:nowrap">{{ hud.rango }}</div>
+<sc-if value="{{ hud.rachaVis }}" hint-placeholder-val="{{ false }}"><div style="background:#ff6b35;color:#fff;border-radius:14px;padding:6px 12px;font-weight:900;white-space:nowrap">{{ hud.racha }}</div></sc-if>
 <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:6px 12px;font-weight:900;white-space:nowrap;font-family:monospace">{{ hud.id }}</div>
 <button onClick="{{ hud.apoyoGo }}" style="background:{{ hud.apoyoBg }};color:{{ hud.apoyoC }};border:2px solid #f0c419;border-radius:14px;padding:6px 12px;font-weight:900;cursor:pointer;white-space:nowrap">{{ hud.apoyoT }}</button>
 <button onClick="{{ hud.salir }}" style="background:transparent;color:#fff;border:2px solid #c7d4e2;border-radius:14px;padding:6px 12px;font-weight:900;cursor:pointer;white-space:nowrap">Salir</button>
@@ -74,8 +80,13 @@
 <div style="flex:1;padding:8px 16px 24px;display:flex;flex-direction:column;gap:14px;max-width:1100px;width:100%;margin:0 auto;box-sizing:border-box">
 <div style="color:#fff;text-align:center;font-weight:900;font-size:clamp(22px,3vw,34px)">{{ mapa.tit }}</div>
 <div style="display:flex;gap:6px;justify-content:center"><sc-for list="{{ mapa.bat }}" as="b" hint-placeholder-count="6"><div style="width:38px;height:16px;border-radius:5px;background:{{ b.bg }};box-shadow:{{ b.sh }}"></div></sc-for></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px">
-<sc-for list="{{ mapa.maq }}" as="m" hint-placeholder-count="6">
+<sc-if value="{{ rank.vis }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center"><button onClick="{{ rank.ir }}" style="background:linear-gradient(90deg,#ffd23f,#ff9f43);color:#0a1a3a;border:none;border-radius:16px;padding:14px 26px;font-weight:900;font-size:19px;cursor:pointer;box-shadow:0 0 24px rgba(255,210,63,.45)">🏆 Ranking en vivo del curso (para proyectar)</button></div></sc-if>
+<sc-for list="{{ mapa.secs }}" as="sc" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.06);border:2px solid rgba(240,196,25,.35);border-radius:24px;padding:16px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="font-weight:900;font-size:24px;color:#fff;flex:1;min-width:200px">{{ sc.n }}</div><div style="background:{{ sc.bg }};color:#0a1a3a;font-weight:900;border-radius:999px;padding:5px 14px;white-space:nowrap">{{ sc.prog }}</div></div>
+<div style="color:#c9d6ea;font-size:15px;font-weight:700;margin-top:-6px">{{ sc.d }}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px">
+<sc-for list="{{ sc.maq }}" as="m" hint-placeholder-count="3">
 <button onClick="{{ m.go }}" style="position:relative;border:4px solid {{ m.bd }};background:#fff;border-radius:22px;padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
 <div style="position:absolute;top:10px;left:12px;background:#0a1a3a;color:#fff;border-radius:10px;padding:2px 9px;font-weight:900;font-size:14px">{{ m.n }}</div>
 <div style="font-size:58px;line-height:1">{{ m.ic }}</div>
@@ -84,6 +95,8 @@
 </button>
 </sc-for>
 </div>
+</div>
+</sc-for>
 <div style="display:flex;justify-content:center"><button onClick="{{ mapa.entregar }}" style="background:{{ mapa.entBg }};color:#0a1a3a;border:none;border-radius:16px;padding:14px 26px;font-weight:900;font-size:18px;cursor:pointer">{{ mapa.entT }}</button></div>
 </div>
 </sc-if>
@@ -99,10 +112,26 @@
 <sc-if value="{{ jg.toastVis }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;background:#1f9d55;color:#fff;font-weight:900;font-size:20px;padding:14px 22px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center">{{ jg.toast }}</div></sc-if>
 <sc-if value="{{ jg.okVis }}" hint-placeholder-val="{{ false }}">
 <div style="background:#1f9d55;color:#fff;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center">
-<div style="font-size:24px;font-weight:900">🎉 ¡Máquina reparada! {{ jg.est }}</div>
+<div style="font-size:24px;font-weight:900;animation:pop .5s ease-out">🎉 ¡Máquina reparada! {{ jg.est }}</div><div style="font-size:16px;font-weight:800;opacity:.9">{{ jg.medT }}</div>{{ jg.conf }}
 <button onClick="{{ jg.sig }}" style="background:#f0c419;color:#0a1a3a;border:none;border-radius:14px;padding:12px 20px;font-weight:900;font-size:18px;cursor:pointer">{{ jg.sigT }}</button>
 </div>
 </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ vRank }}" hint-placeholder-val="{{ false }}">
+<div style="max-width:1100px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button onClick="{{ rank.volver }}" style="background:rgba(255,255,255,.1);color:#fff;border:2px solid #c7d4e2;border-radius:14px;padding:8px 14px;font-weight:900;cursor:pointer">← Mapa</button><div style="font-size:34px;font-weight:900;color:#fff;flex:1;min-width:240px">🏆 Ranking · {{ rank.curso }}</div><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:900">Paralelo <input value="{{ rank.par }}" onChange="{{ rank.setPar }}" placeholder="todos" style="width:80px;padding:8px;border-radius:10px;border:2px solid #f0c419;font-weight:900;text-align:center;text-transform:uppercase"></div></div>
+<div style="color:#c9d6ea;font-weight:800">{{ rank.hora }}</div>
+<sc-if value="{{ rank.msgVis }}" hint-placeholder-val="{{ false }}"><div style="color:#ffd23f;font-weight:900;font-size:18px">{{ rank.msg }}</div></sc-if>
+<sc-for list="{{ rank.filas }}" as="r" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:70px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:{{ r.bg }};color:{{ r.c }};border-radius:18px;padding:12px 18px;animation:pop .4s ease-out">
+<div style="font-size:34px;font-weight:900;text-align:center">{{ r.pos }}</div>
+<div style="min-width:0"><div style="font-size:21px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.n }}</div><div style="font-size:14px;font-weight:800;opacity:.85">{{ r.info }} · {{ r.rango }}</div></div>
+<div style="font-size:24px;font-weight:900;white-space:nowrap">{{ r.mon }}</div>
+<div style="font-size:24px;font-weight:900;white-space:nowrap">⭐ {{ r.nota }}</div>
+</div>
+</sc-for>
 </div>
 </sc-if>
 
@@ -140,24 +169,38 @@ class EB extends React.Component {
 class Component extends DCLogic {
   state = { vista: 'login', lt: 'nueva', f: { curso: '8vo', a: '', b: '', par: 'A', pc: '', cod: '', cont: '', clave: '' }, msg: '', st: null, doc: false, cur: null, k: 0, ok: false, ready: !!(window.INV && window.INV.BANCO) && !!window.INV };
   componentDidMount() {
-    const listo = () => window.INV && window.INV.BANCO && window.INV.MEDIR; this._rt = setInterval(() => { if (listo()) { clearInterval(this._rt); this._J = null; this.setState({ ready: true, nMaq: JSON.stringify(Object.keys(window.INV.MAQ).map(k => window.INV.MAQ[k].length)) }); } }, 120);
+    const listo = () => window.INV && window.INV.BANCO && window.INV.MEDIR && window.INV.ROBOT && window.INV.EXTRA && window.INV.METODO; this._rt = setInterval(() => { if (listo()) { clearInterval(this._rt); this._J = null; this.setState({ ready: true, nMaq: JSON.stringify(Object.keys(window.INV.MAQ).map(k => window.INV.MAQ[k].length)) }); } }, 120);
     try { const st = JSON.parse(localStorage.getItem(KEY) || 'null'); if (st && st.id) this.setState({ st, vista: 'mapa' }); } catch (e) {}
     this.onVis = () => { if (document.hidden && this.state.st && !this.state.doc) this.upd({ salidas: (this.state.st.salidas || 0) + 1 }); };
     document.addEventListener('visibilitychange', this.onVis);
   }
-  componentWillUnmount() { clearInterval(this._rt); clearTimeout(this._sv); document.removeEventListener('visibilitychange', this.onVis); }
-  J() { if (!this._J && window.INV && window.INV.BANCO && window.INV.MEDIR) this._J = window.INV.make(React); return this._J; }
+  componentWillUnmount() { clearInterval(this._rkT); clearInterval(this._rt); clearTimeout(this._sv); document.removeEventListener('visibilitychange', this.onVis); }
+  J() { if (!this._J && window.INV && window.INV.BANCO && window.INV.MEDIR && window.INV.ROBOT && window.INV.EXTRA && window.INV.METODO) this._J = window.INV.make(React); return this._J; }
   maq(st) { st = st || this.state.st; return window.INV ? window.INV.MAQ[(st && st.curso) || '8vo'] : []; }
   m(id) { const st = this.state.st || {}; return (st.m || {})[id] || { tries: 0, ok: false, pts: 0, demo: false }; }
   setM(id, ch) { const st = this.state.st, m = Object.assign({}, st.m || {}); m[id] = Object.assign({}, this.m(id), ch); this.upd({ m }); }
   hoy() { const t = new Date(); return ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2); }
   ptsPrev(st) { const L = this.maq(st); let s = 0; Object.keys(st.m || {}).forEach(id => { s += (st.m[id] || {}).pts || 0; }); return Math.round(Math.min(10, s * 10 / Math.max(6, L.length)) * 100) / 100; }
-  rondas(st, id) { st = st || this.state.st || {}; if (st.curso === '9no' && !/^R\d/.test(id)) return 3; if (st.curso === '10mo') return /^M\d/.test(id) ? 2 : 3; return 1; }
+  rondas(st, id) { st = st || this.state.st || {}; if (st.curso === '9no') return ['Mando', 'Garaje', 'Carrera'].includes(id) ? 2 : 1; if (st.curso === '10mo') return /^M\d/.test(id) ? 2 : 3; return 1; }
+  son(ok) { try { const A = this._ac || (this._ac = new (window.AudioContext || window.webkitAudioContext)()), t = A.currentTime; (ok ? [523, 659, 784, 1047] : [220, 160]).forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = ok ? 'triangle' : 'sawtooth'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.22); o.connect(g); g.connect(A.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.25); }); } catch (e) {} }
+  onBonus(id, tag, txt) { const st = this.state.st; if (!st || this.state.doc) return; const bon = Object.assign({}, st.bon || {}), k = id + ':' + tag; if (bon[k]) return; bon[k] = 1; this.upd({ bon }); this.setState({ toast: '+5 🪙 ' + txt }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  monedas(st) { st = st || this.state.st || {}; let c = 0; Object.values(st.m || {}).forEach(x => { if (x.ok) c += Math.round(10 * (x.pts || 0)) + ({ '🥇': 5, '🥈': 3, '🥉': 1 }[x.med] || 0); }); return c + 5 * Object.keys(st.bon || {}).length; }
+  rango(c) { return c >= 450 ? ['👑 Maestro', '#ffd23f'] : c >= 250 ? ['🛠 Ingeniero', '#ff9f43'] : c >= 100 ? ['🔧 Técnico', '#54a0ff'] : ['🌱 Aprendiz', '#7fe0a0']; }
+  insignias(st) { st = st || this.state.st || {}; const M = Object.values(st.m || {}), ok = M.filter(x => x.ok), B = Object.keys(st.bon || {}), o = [];
+    if (ok.length) o.push('🚀 Primeros pasos'); if (ok.filter(x => !x.err && !x.demo).length >= 5) o.push('🎯 Cero errores'); if (ok.filter(x => x.med === '🥇').length >= 3) o.push('⚡ Velocista');
+    if (B.filter(k => /:min$/.test(k)).length >= 2) o.push('🧩 Mínimas piezas'); if (B.filter(k => /:eco$/.test(k)).length >= 2) o.push('💰 Ahorrador'); if (B.filter(k => /:pred$/.test(k)).length >= 2) o.push('🔮 Vidente'); if ((st.racha || 0) >= 5) o.push('🔥 Racha de 5');
+    const SEC = (window.INV.SEC || {})[st.curso] || [], L = this.maq(st); SEC.forEach(([k, n]) => { const q = L.filter(x => x[4] === k); if (q.length && q.every(x => ((st.m || {})[x[0]] || {}).ok)) o.push('🏅 ' + n.replace(/^\S+\s/, '')); }); return o; }
+  async rank() { const u = URL_(), s = this.state, cur = (s.st && s.st.curso) || s.f.curso, par = s.rkPar || ''; if (!u) { this.setState({ rk: { msg: 'Sin hoja conectada (modo demostración).', filas: [] } }); return; }
+    try { const r = JSON.parse(await (await fetch(u + '?medlista=' + encodeURIComponent(s.f.clave || CFG().clave || '') + '&curso=' + encodeURIComponent(cur) + '&par=' + encodeURIComponent(par) + '&t=' + Date.now())).text());
+      if (r.error) return this.setState({ rk: { msg: 'Clave de docente incorrecta.', filas: [] } });
+      const F = (r.filas || []).map(x => { const m = String(x.detalle || '').match(/🪙\s*(\d+)/), rg = String(x.detalle || '').match(/·\s*([^·|]+?)\s*(·|\|)/); return Object.assign(x, { mon: m ? +m[1] : 0, rango: rg ? rg[1] : '', nota: parseFloat(String(x.nota).replace(',', '.')) || 0, sala: +x.sala || 0 }); }).sort((a, b) => b.mon - a.mon || b.nota - a.nota || b.sala - a.sala);
+      this.setState({ rk: { msg: '', filas: F, hora: new Date().toLocaleTimeString().slice(0, 5) } }); } catch (e) { this.setState({ rk: { msg: 'No se pudo leer la hoja. Revisen el internet.', filas: (s.rk || {}).filas || [] } }); } }
+  abrirRank() { this.setState({ vista: 'rank' }); this.rank(); clearInterval(this._rkT); this._rkT = setInterval(() => { if (this.state.vista === 'rank') this.rank(); else clearInterval(this._rkT); }, 10000); }
   porClase(st) { st = st || this.state.st || {}; return ['8vo', '9no', '10mo'].includes(st.curso); }
   nota(st) { st = st || this.state.st || {}; const L = this.maq(st); if (!L.length) return 0; if (this.porClase(st)) { const dd = st.dias || {}, v = dd[this.hoy()] != null ? dd[this.hoy()] : (st.dias ? 0 : this.ptsPrev(st)); return Math.min(10, v * 10 / ((window.INV.BANCO || {}).META || 10)); } let s = 0; L.forEach(q => { s += ((st.m || {})[q[0]] || {}).pts || 0; }); return Math.min(10, s * 10 / L.length); }
   upd(ch, cb) { if (!this.state.st) return; const st = Object.assign({}, this.state.st, ch); this.setState({ st }, () => { if (!this.state.doc) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} this.guardar(); } if (cb) cb(); }); }
   guardar() { const u = URL_(); if (!u) return; clearTimeout(this._sv); this._sv = setTimeout(() => { const st = this.state.st; if (!st) return; const L = this.maq(st), done = L.filter(q => ((st.m || {})[q[0]] || {}).ok).length;
-    if (this.porClase(st) && !st.dias && this.ptsPrev(st)) return; const det = (this.porClase(st) ? Object.keys(st.dias || {}).map((k, i) => (k === 'anterior' ? 'Clase anterior' : 'Clase ' + (i + 1) + ' (' + k + ')') + ': ' + fmt(Math.min(10, st.dias[k]))).join(' · ') + ' | ' : '') + L.map(q => { const x = (st.m || {})[q[0]] || {}; return q[1] + ' ' + (x.ok ? fmt(x.pts) : '0') + (x.demo ? ' (vio cómo)' : ''); }).join(' · ');
+    if (this.porClase(st) && !st.dias && this.ptsPrev(st)) return; const prd = Object.keys(st.pred || {}).map(k => k + ': ' + st.pred[k]).join(' ; '), det = (prd ? 'Predicciones → ' + prd + ' || ' : '') + '🪙 ' + this.monedas(st) + ' · ' + this.rango(this.monedas(st))[0] + (this.insignias(st).length ? ' · ' + this.insignias(st).join(', ') : '') + ' | ' + (this.porClase(st) ? Object.keys(st.dias || {}).map((k, i) => (k === 'anterior' ? 'Clase anterior' : 'Clase ' + (i + 1) + ' (' + k + ')') + ': ' + fmt(Math.min(10, st.dias[k]))).join(' · ') + ' | ' : '') + L.map(q => { const x = (st.m || {})[q[0]] || {}; return q[1] + ' ' + (x.ok ? fmt(x.pts) : '0') + (x.demo ? ' (vio cómo)' : ''); }).join(' · ');
     const body = { modo: 'med', id: st.id, curso: st.curso, par: st.par, pc: st.pc, integrantes: st.integrantes, sala: done, nota: fmt(this.nota(st)), detalle: det, pistas: L.filter(q => ((st.m || {})[q[0]] || {}).demo).length, salidas: st.salidas || 0, proyecto: 'Taller de Inventos', soporte: '', just: '', estado: (st.done ? 'terminado' : 'jugando') + (st.apoyo ? ' · APOYO' : ''), avance: JSON.stringify(st) };
     fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(() => {}); }, 900); }
   async nueva() { const f = this.state.f; if (!f.a.trim() || !f.b.trim()) return this.setState({ msg: 'Escriban los nombres de los dos.' });
@@ -173,10 +216,10 @@ class Component extends DCLogic {
     const u = URL_(); if (!u) return this.setState({ msg: 'Ese código no está en esta computadora.' });
     this.setState({ msg: 'Buscando…' }); try { const r = JSON.parse(await (await fetch(u + '?medid=' + encodeURIComponent(c) + '&t=' + Date.now())).text()); if (!r || !r.datos || !r.datos.m) return this.setState({ msg: 'No existe una pareja con ese código.' }); const st = r.datos; this.setState({ st, vista: 'mapa', msg: '' }, () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }); } catch (e) { this.setState({ msg: 'No se pudo conectar. Revisen el internet.' }); } }
   docente() { if (this.state.f.clave !== String(CFG().clave || '1234')) return this.setState({ msg: 'Clave incorrecta.' }); this.setState({ doc: true, st: { id: 'DOCENTE', curso: this.state.f.curso, par: '', pc: '', integrantes: 'Modo explicación', seed: 'doc' + Date.now(), m: {} }, vista: 'mapa', msg: '' }); }
-  abrir(id) { this._reg = null; this.setState({ vista: 'juego', cur: id, ok: false, k: this.state.k + 1 }); }
+  abrir(id) { this._reg = null; this._t0 = Date.now(); this.setState({ vista: 'juego', cur: id, ok: false, k: this.state.k + 1 }); }
   onTry(id, ok) { const s = this.state; if (s.doc) { if (ok) this.setState({ ok: true }); return; } const m = this.m(id); if (m.ok) { if (ok) this.setState({ ok: true }); return; }
-    const tries = m.tries + 1; if (!ok) return this.setM(id, { tries, err: (m.err || 0) + 1 }); const RN = this.rondas(s.st, id), rr = (m.r || 1);
-    if (rr < RN && !m.demo) { this.setM(id, { tries: 0, r: rr + 1 }); this.setState({ toast: '✅ ¡Ronda ' + rr + ' de ' + RN + ' lista! Ahora una nueva, un poco distinta.' }); setTimeout(() => this.setState({ k: this.state.k + 1, toast: '' }), 1600); return; } const ap = s.st.apoyo, pts = ap ? 1 : m.demo ? 0.6 : (m.err || 0) === 0 ? 1 : (m.err || 0) <= 2 ? 0.85 : 0.7, mm = Object.assign({}, s.st.m || {}), dias = Object.assign({}, s.st.dias || (this.ptsPrev(s.st) ? { 'anterior': this.ptsPrev(s.st) } : {})), k = this.hoy(); mm[id] = Object.assign({}, m, { tries, ok: true, pts }); dias[k] = Math.round(((dias[k] || 0) + pts) * 100) / 100; this.upd({ m: mm, dias }); this.setState({ ok: true }); }
+    const tries = m.tries + 1; if (!ok) { this.son(false); const mm0 = Object.assign({}, s.st.m || {}); mm0[id] = Object.assign({}, m, { tries, err: (m.err || 0) + 1 }); return this.upd({ m: mm0, racha: 0 }); } const RN = this.rondas(s.st, id), rr = (m.r || 1);
+    if (rr < RN && !m.demo) { this.setM(id, { tries: 0, r: rr + 1 }); this.setState({ toast: '✅ ¡Ronda ' + rr + ' de ' + RN + ' lista! Ahora una nueva, un poco distinta.' }); setTimeout(() => this.setState({ k: this.state.k + 1, toast: '' }), 1600); return; } const ap = s.st.apoyo, pts = ap ? 1 : m.demo ? 0.6 : (m.err || 0) === 0 ? 1 : (m.err || 0) <= 2 ? 0.85 : 0.7, mm = Object.assign({}, s.st.m || {}), dias = Object.assign({}, s.st.dias || (this.ptsPrev(s.st) ? { 'anterior': this.ptsPrev(s.st) } : {})), k = this.hoy(); const seg = Math.round((Date.now() - (this._t0 || Date.now())) / 1000), med = m.demo ? '' : seg < 90 ? '🥇' : seg < 180 ? '🥈' : '🥉'; mm[id] = Object.assign({}, m, { tries, ok: true, pts, seg, med }); this.son(true); dias[k] = Math.round(((dias[k] || 0) + pts) * 100) / 100; this.upd({ m: mm, dias, racha: (m.err || 0) === 0 && !m.demo ? (s.st.racha || 0) + 1 : 0 }); this.setState({ ok: true }); }
   renderVals() {
     const s = this.state, st = s.st, f = s.f, L = st && s.ready ? this.maq(st) : [], set = {};
     ['a', 'b', 'par', 'pc', 'cod', 'cont', 'clave'].forEach(k => { set[k] = e => this.setState({ f: Object.assign({}, this.state.f, { [k]: e.target.value }), msg: '' }); });
@@ -184,8 +227,12 @@ class Component extends DCLogic {
       lt: { nueva: s.lt === 'nueva', cont: s.lt === 'cont', doc: s.lt === 'doc' }, nueva: () => this.nueva(), continuar: () => this.continuar(), docente: () => this.docente(),
       tabs: [['nueva', '✨ Nueva pareja'], ['cont', '↩ Continuar'], ['doc', '🧑‍🏫 Docente']].map(([k, n]) => ({ n, bg: s.lt === k ? '#0a1a3a' : '#eef2f7', c: s.lt === k ? '#fff' : '#13202e', go: () => this.setState({ lt: k, msg: '' }) })),
       cursos: CUR.map(([c, ic]) => ({ n: c, ic, bd: f.curso === c ? '#f0c419' : '#c3cdd9', bg: f.curso === c ? '#fff6d1' : '#fff', go: () => this.setState({ f: Object.assign({}, f, { curso: c }) }) })) };
-    const est = x => !x.ok ? (x.tries ? '🔧' : '⬜') : x.pts >= 1 ? '⭐⭐⭐' : x.pts >= 0.85 ? '⭐⭐' : '⭐';
-    out.hud = { vis: !!st && s.vista !== 'login', sub: st ? (st.integrantes + (st.par ? ' · ' + st.curso + ' ' + st.par + ' · PC ' + st.pc : ' · ' + st.curso)) : 'Robótica · La Providencia', nota: s.doc ? '—' : fmt(this.nota()), id: st ? st.id : '',
+    const est = x => !x.ok ? (x.tries ? '🔧' : '⬜') : (x.pts >= 1 ? '⭐⭐⭐' : x.pts >= 0.85 ? '⭐⭐' : '⭐') + (x.med || '');
+    const mon = st ? this.monedas(st) : 0, rg = this.rango(mon);
+    { const rk = s.rk || { filas: [] }, P = ['🥇', '🥈', '🥉']; out.vRank = s.vista === 'rank'; out.rank = { msg: rk.msg || '', msgVis: !!rk.msg, hora: rk.hora ? 'Actualizado ' + rk.hora + ' · se refresca cada 10 s' : 'Cargando…', curso: (st && st.curso) || f.curso, volver: () => this.setState({ vista: 'mapa' }), ir: () => this.abrirRank(), vis: !!s.doc,
+      par: s.rkPar || '', setPar: e => this.setState({ rkPar: e.target.value.toUpperCase().slice(0, 1) }, () => this.rank()),
+      filas: (rk.filas || []).map((x, i) => ({ pos: i < 3 ? P[i] : String(i + 1), n: x.integrantes, info: 'PC ' + x.pc + ' · ' + x.curso + ' ' + x.par + ' · ' + x.sala + ' niveles', mon: '🪙 ' + x.mon, nota: (Math.round(x.nota * 100) / 100).toFixed(2).replace('.', ','), rango: x.rango, bg: i === 0 ? 'linear-gradient(90deg,#ffd23f,#ffb300)' : i === 1 ? 'linear-gradient(90deg,#dfe6ee,#b8c2cc)' : i === 2 ? 'linear-gradient(90deg,#f3b07a,#cd7f32)' : 'rgba(255,255,255,.08)', c: i < 3 ? '#0a1a3a' : '#fff' })) }; }
+    out.hud = { mon: String(mon), rango: rg[0], rangoC: rg[1], racha: st && (st.racha || 0) >= 2 ? '🔥 ' + st.racha : '', rachaVis: !!(st && (st.racha || 0) >= 2), vis: !!st && s.vista !== 'login', sub: st ? (st.integrantes + (st.par ? ' · ' + st.curso + ' ' + st.par + ' · PC ' + st.pc : ' · ' + st.curso)) : 'Robótica · La Providencia', nota: s.doc ? '—' : fmt(this.nota()), id: st ? st.id : '',
       apoyoT: st && st.apoyo ? '♿ Apoyo activo' : '♿ Apoyo', apoyoBg: st && st.apoyo ? '#f0c419' : 'transparent', apoyoC: st && st.apoyo ? '#0a1a3a' : '#f0c419',
       apoyoGo: () => { if (!st || s.doc) return; const c = window.prompt('Solo el docente: escriba la clave para ' + (st.apoyo ? 'desactivar' : 'activar') + ' el modo de apoyo.'); if (c == null) return; if (c !== String(CFG().clave || '1234')) { window.alert('Clave incorrecta.'); return; } this.upd({ apoyo: !st.apoyo }, () => this.setState({ k: this.state.k + 1 })); },
       salir: () => { if (s.doc || window.confirm('¿Salir? Su avance queda guardado con el código ' + (st || {}).id + '.')) this.setState({ vista: 'login', st: s.doc ? null : st, doc: false, lt: s.doc ? 'doc' : 'cont', f: Object.assign({}, f, { cont: s.doc ? '' : (st || {}).id || '' }) }); } };
@@ -193,13 +240,17 @@ class Component extends DCLogic {
     const done = L.filter(q => this.m(q[0]).ok).length, todo = done === L.length;
     out.mapa = { tit: (window.INV.TIT[st.curso] || '') + ' · ' + done + ' de ' + L.length + (this.porClase(st) ? ' · nota de hoy ' + fmt(this.nota(st)) + ' (meta: 10 niveles por clase)' : ''), bat: L.map(q => { const ok = this.m(q[0]).ok; return { bg: ok ? q[3] : '#1b2f4d', sh: ok ? '0 0 12px ' + q[3] : 'none' }; }),
       maq: L.map((q, i) => { const x = this.m(q[0]); return { n: String(i + 1), ic: q[2], t: q[1], est: s.doc ? '▶' : est(x), bd: x.ok ? '#1f9d55' : x.tries ? '#f0c419' : '#dde3f0', go: () => this.abrir(q[0]) }; }),
+      secs: (() => { const SEC = (window.INV.SEC || {})[st.curso] || [['_', window.INV.TIT[st.curso] || 'Máquinas', '']], cards = L.map((q, i) => { const x = this.m(q[0]); return { sec: q[4] || SEC[0][0], n: String(i + 1), ic: q[2], t: q[1], est: s.doc ? '▶' : est(x), bd: x.ok ? '#1f9d55' : x.tries ? '#f0c419' : '#dde3f0', go: () => this.abrir(q[0]), ok: x.ok }; });
+        return SEC.map(([k, n, dd]) => { const mq = cards.filter(c => c.sec === k || (SEC.length === 1)); const hechos = mq.filter(c => c.ok).length; return { n, d: dd, maq: mq, prog: hechos + ' / ' + mq.length + (hechos === mq.length && mq.length ? ' ✓' : ''), bg: hechos === mq.length && mq.length ? '#7fe0a0' : '#f0c419' }; }).filter(x => x.maq.length); })(),
       entT: todo ? '🏆 Ver mi nota final' : '📤 Entregar ahora (' + done + '/' + L.length + ')', entBg: todo ? '#f0c419' : '#c7d4e2', entregar: () => { if (s.doc) return; if (!todo && !window.confirm('Les faltan ' + (L.length - done) + ' máquinas. ¿Entregar de todas formas?')) return; this.upd({ done: true }, () => this.setState({ vista: 'fin' })); } };
     const ix = L.findIndex(q => q[0] === s.cur), Q = L[ix] || L[0], J = this.J(), C = J && Q ? J[Q[0]] : null, x = Q ? this.m(Q[0]) : {};
     const free = s.doc || (st.apoyo);
     out.jg = { ic: Q ? Q[2] : '', t: Q ? Q[1] + (this.rondas(st, Q[0]) > 1 && !x.ok ? '  ·  ronda ' + Math.min(x.r || 1, this.rondas(st, Q[0])) + ' de ' + this.rondas(st, Q[0]) : '') : '', toast: s.toast || '', toastVis: !!s.toast, mapa: () => this.setState({ vista: 'mapa' }), okVis: s.ok, est: s.doc ? '' : est(x),
       verT: free ? '👆 Ver cómo se hace' : '👆 Ver cómo (máx. ⭐)', ver: () => { if (!free && !x.ok && !window.confirm('Si miran cómo se hace, esta máquina vale máximo 1 estrella. ¿Mirar?')) return; if (!free && !x.ok) this.setM(Q[0], { demo: true }); if (this._reg) this._reg(); },
+      medT: x.ok && x.seg != null ? (x.med ? x.med + ' ' : '') + x.seg + ' s' + (x.med === '🥇' ? ' · ¡oro! +5 🪙' : x.med === '🥈' ? ' · plata +3 🪙' : x.med === '🥉' ? ' · bronce +1 🪙' : '') : '',
+      conf: s.ok && !s.doc ? React.createElement('div', { key: 'cf' + s.k, style: { position: 'fixed', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 70 } }, ...[...Array(36)].map((_, i) => React.createElement('div', { key: i, style: { position: 'absolute', left: ((i * 37) % 100) + '%', top: -20, width: 10, height: 14, borderRadius: 2, background: ['#ffd23f', '#ff6b35', '#54a0ff', '#7fe0a0', '#ff8fd0'][i % 5], animation: 'cf ' + (1.6 + (i % 7) * 0.25) + 's ' + ((i % 9) * 0.08) + 's ease-in forwards' } }))) : null,
       sigT: ix < L.length - 1 ? 'Siguiente máquina ➜' : '🗺 Volver al mapa', sig: () => { if (ix < L.length - 1) this.abrir(L[ix + 1][0]); else this.setState({ vista: 'mapa' }); },
-      el: C ? React.createElement(EB, { key: 'eb' + Q[0] + s.k + '_' + (x.r || 1) + '_' + (s.alt || 0), retry: () => this.setState({ k: this.state.k + 1, alt: (this.state.alt || 0) + 1 }) }, React.createElement(C, { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.seed + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : '') + (s.alt ? 'a' + s.alt : ''), apoyo: !!st.apoyo, doc: s.doc, onTry: ok => this.onTry(Q[0], ok), reg: fn => { this._reg = fn; } })) : null };
+      el: C ? React.createElement(EB, { key: 'eb' + Q[0] + s.k + '_' + (x.r || 1) + '_' + (s.alt || 0), retry: () => this.setState({ k: this.state.k + 1, alt: (this.state.alt || 0) + 1 }) }, React.createElement(C, { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.seed + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : '') + (s.alt ? 'a' + s.alt : ''), apoyo: !!st.apoyo, doc: s.doc, onTry: ok => this.onTry(Q[0], ok), onBonus: (tag, txt) => this.onBonus(Q[0], tag, txt), onPred: (id, txt) => { if (!this.state.st || this.state.doc) return; const pr = Object.assign({}, this.state.st.pred || {}); pr[id] = ((pr[id] ? pr[id] + ' ' : '') + txt).slice(-60); this.upd({ pred: pr }); }, reg: fn => { this._reg = fn; } })) : null };
     out.fin = { nota: fmt(this.nota()), id: st.id, volver: () => this.setState({ vista: 'mapa' }), det: L.map(q => { const y = this.m(q[0]); return { n: q[2] + ' ' + q[1], e: est(y) + (y.ok ? '  ' + fmt(y.pts * 10 / L.length) : '') }; }) };
     return out;
   }

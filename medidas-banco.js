@@ -1,6 +1,7 @@
 // Taller de Inventos · BANCO DE MEDICIÓN (10mo) · calibrador pie de rey realista con nonio.
 // La corredera se arrastra; las mordazas se detienen al tocar la pieza (no la atraviesan).
 (function () {
+  function boot() {
   const INV = window.INV; if (!INV || INV.MEDIR) return;
   const hs = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const rng = seed => { let a = hs(seed) || 1; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -97,5 +98,9 @@
   INV.make = function (React) { const c = make0(React); if (!INV.make._m) INV.make._m = makeMedir(React); return Object.assign(c, INV.make._m); };
   const C = '#11a5c9';
   INV.MAQ['10mo'] = [['Regla', 'Mide con la regla', '📏', C], ['M1', 'Calibrador: el eje', '🔩', C], ['M2', 'Calibrador: el bloque', '🧱', C], ['M3', 'Diámetro interior', '⭕', C], ['M4', 'Profundidad', '🕳️', C], ['M5', 'Precisión 0,05 mm', '🎯', C], ['Escala', 'Dibuja a escala', '📐', C], ['Vistas', 'Vistas de la pieza', '🧊', C], ['Cotas', 'Pon las cotas', '🏷️', C], ['Encaje', 'Encaje perfecto', '⚙️', C]];
+  { const S = { Regla: 'med', M1: 'cal', M2: 'cal', M3: 'cal', M4: 'cal', M5: 'cal', Escala: 'dib', Vistas: 'dib', Cotas: 'dib', Encaje: 'fab' }; INV.MAQ['10mo'] = INV.MAQ['10mo'].map(q => q.slice(0, 4).concat([S[q[0]] || 'fab'])); }
+  INV.SEC = Object.assign(INV.SEC || {}, { '10mo': [['med', '📏 Medir con la regla', 'Lectura en mm'], ['cal', '🔩 Calibrador pie de rey', 'Exterior, interior, profundidad y nonio'], ['dib', '📐 Dibujo técnico', 'Escala, vistas y cotas'], ['fab', '⚙️ Fabricación', 'Tolerancias y encaje']] });
   INV.MEDIR = { LV };
+}
+  (function espera() { const w = window; if (w.INV && w.INV.BANCO) boot(); else setTimeout(espera, 25); })();
 })();

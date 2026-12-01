@@ -2,6 +2,7 @@
 // Piezas reales del kit sobre una placa con agujeros cada 8 mm. Los engranajes (módulo 1) engranan
 // solo a la distancia exacta (z1+z2)/2 mm; si quedan más cerca chocan. Mismo eje = giran juntos.
 (function () {
+  function boot() {
   const INV = window.INV; if (!INV || INV.BANCO) return;
   const PX = 30, MM = PX / 8, NX = 14, NY = 8, PAD = 84, W = PAD * 2 + (NX - 1) * PX, H = PAD * 2 + (NY - 1) * PX;
   const HX = i => PAD + i * PX, HY = j => PAD + j * PX;
@@ -108,13 +109,16 @@
       if (lv.motor.g) fijas.push({ k: 'g' + lv.motor.g, x: lv.motor.x, y: lv.motor.y, l: 0, fijo: 1 }); if (lv.motor.p) fijas.push({ k: lv.motor.p, x: lv.motor.x, y: lv.motor.y, l: 0, fijo: 1 });
       lv.targets.forEach(t => { if (t.g) fijas.push({ k: 'g' + t.g, x: t.x, y: t.y, l: 0, fijo: 1 }); if (t.p) fijas.push({ k: t.p, x: t.x, y: t.y, l: 0, fijo: 1 }); });
       const [P, setP] = useState([]), [bl, setBl] = useState([]), [sel, setSel] = useState(null), [hov, setHov] = useState(null), [run, setRun] = useState(false), [fb, setFb] = useState(null), [lento, setLento] = useState(false), [pwm, setPwm] = useState(255), [bandaA, setBandaA] = useState(null), [toc, setToc] = useState(false), [t, setT] = useState(0), [shake, setShake] = useState(0);
-      const svg = useRef(null), raf = useRef(0), t0 = useRef(0), tAcc = useRef(0), chk = useRef(0);
+      const [pred, setPred] = useState(null), svg = useRef(null), raf = useRef(0), t0 = useRef(0), tAcc = useRef(0), chk = useRef(0);
       const all = fijas.concat(P), S = sim(lv, all, bl, pwm), nUsed = P.length;
       useEffect(() => { let last = performance.now(); const f = n => { const dt = (n - last) / 1000; last = n; tAcc.current += dt * (run ? (lento ? 0.12 : 1) : 0); setT(tAcc.current); if (!toc) t0.current += dt; raf.current = requestAnimationFrame(f); }; raf.current = requestAnimationFrame(f); return () => cancelAnimationFrame(raf.current); }, [run, lento, toc]);
-      useEffect(() => { if (!run) return; clearTimeout(chk.current); chk.current = setTimeout(() => { const r = check(lv, S, nUsed); setFb(r); if (!r.ok) setShake(x => x + 1); p.onTry(r.ok); }, 1400); return () => clearTimeout(chk.current); }, [run]);
+      useEffect(() => { if (!run) return; clearTimeout(chk.current); chk.current = setTimeout(() => { const r = check(lv, S, nUsed); if (r.ok && pred && S.tgt[0]) { const okp = Math.sign(S.tgt[0].wReal) === pred; r.t += okp ? '  🔮 ¡Predijeron bien el sentido!' : '  🔮 Predijeron ' + (pred > 0 ? '↻' : '↺') + ' pero giró ' + (S.tgt[0].wReal > 0 ? '↻' : '↺') + '.'; if (okp && p.onBonus) p.onBonus('pred', '¡Predicción correcta!'); }
+        if (r.ok && p.onBonus && lv.sol && !lv.libre) { if (nUsed <= lv.sol.P.length) p.onBonus('min', 'Mínimas piezas (' + nUsed + ')'); if (costo <= costoSol + 1e-6) p.onBonus('eco', 'Ahorrador ($' + costo.toFixed(2) + ')'); }
+        setFb(r); if (!r.ok) setShake(x => x + 1); p.onTry(r.ok); setPred(null); }, 1400); return () => clearTimeout(chk.current); }, [run]);
       // demostración: armar la solución
       const p_reg = p.reg; useEffect(() => { if (p_reg) p_reg(() => { if (!lv.sol) { setFb({ ok: true, t: 'Este reto no tiene una sola respuesta: ¡inventen la suya!' }); return; } if (lv.sol) { setP(lv.sol.P.map(q => Object.assign({}, q))); setBl((lv.sol.bl || []).map(b => Object.assign({}, b, { a: b.a + fijas.length, b: b.b + fijas.length }))); if (lv.sol.pwm) setPwm(lv.sol.pwm); setRun(false); setFb({ ok: true, t: 'Así se arma. Enciendan el motor para verlo.' }); setToc(true); } }); }, []);
       const inv = Object.assign({}, lv.inv); P.forEach(q => { inv[q.k] = (inv[q.k] || 0) - 1; });
+      const PRE = { g8: 0.5, g16: 0.8, g24: 1.2, g40: 2, pc: 0.6, pg: 1 }, costo = P.reduce((a, q) => a + (PRE[q.k] || 0), 0) + bl.length * 0.4, costoSol = lv.sol ? lv.sol.P.reduce((a, q) => a + (PRE[q.k] || 0), 0) + (lv.sol.bl || []).length * 0.4 : 0;
       const bandasLibres = (lv.banda || 0) - bl.length;
       const capa = (x, y) => all.filter(q => q.x === x && q.y === y).length;
       const evalL = (k, x, y, l) => { const S2 = sim(lv, all.concat([{ k, x, y, l }]), bl, pwm), i = all.length; return { bad: S2.bad.has(i), mesh: S2.edges.some(e => (e.a === i || e.b === i) && e.ty === 'g') || S2.w[i] != null, l }; };
@@ -191,7 +195,9 @@
         D({ fontSize: 15, fontWeight: 800, color: '#2c3e57', textAlign: 'center' }, msg),
         D({ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }, ...tray),
         lv.pwm ? D({ display: 'flex', alignItems: 'center', gap: 10, background: '#eef3fb', borderRadius: 12, padding: '8px 12px', flexWrap: 'wrap' }, D({ fontWeight: 900, whiteSpace: 'nowrap' }, 'analogWrite(ENA, ' + pwm + ')'), h('input', { type: 'range', min: 60, max: 255, step: 5, value: pwm, onChange: e => { setPwm(Number(e.target.value)); setFb(null); }, style: { flex: 1, minWidth: 160 } }), D({ fontWeight: 800, color: '#2563c9', whiteSpace: 'nowrap' }, 'motor ' + S.rpm0 + ' rpm')) : null,
+        D({ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center', fontWeight: 900, fontSize: 14, color: '#2c3e57' }, D({}, '🧩 Piezas: ' + nUsed + (lv.sol && !lv.libre ? ' (récord: ' + lv.sol.P.length + ')' : '')), D({}, '💰 Costo: $' + costo.toFixed(2) + (lv.sol && !lv.libre ? ' (mínimo: $' + costoSol.toFixed(2) + ')' : '')), lv.max ? D({ color: '#a8650a' }, '⚠ máximo ' + lv.max + ' piezas') : null),
         D({ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
+          !run && lv.targets.length ? Btn('🔮 Predigo ↻', () => { setPred(1); setFb(null); setRun(true); setToc(true); }, { bg: '#5b3cc4', k: 'p1' }) : null, !run && lv.targets.length ? Btn('🔮 Predigo ↺', () => { setPred(-1); setFb(null); setRun(true); setToc(true); }, { bg: '#5b3cc4', k: 'p2' }) : null,
           Btn(run ? '■ Apagar' : '▶ Encender motor', () => { setFb(null); setRun(!run); setToc(true); }, { bg: run ? BAD : OK }),
           bl.length && lv.cruz ? Btn(bl[bl.length - 1].cruz ? '⟷ Banda normal' : '✕ Cruzar banda', () => { setBl(bl.map((b, i) => i === bl.length - 1 ? Object.assign({}, b, { cruz: !b.cruz }) : b)); setRun(false); setFb(null); }, { bg: '#fff', c: NAVY }) : null,
           Btn(lento ? '🐢 Normal' : '🐢 Cámara lenta', () => setLento(!lento), { bg: '#fff', c: NAVY }),
@@ -249,5 +255,9 @@
   INV.MAQ['8vo'] = [['B1', 'Conecta el motor', '⚙️', G8], ['B2', 'Gira al revés', '🔄', G8], ['B3', 'Triple velocidad', '⚡', G8], ['B4', 'Sube la caja', '📦', G8], ['B5', 'Caja muy pesada', '🏋️', G8], ['B6', 'Banda y poleas', '🔗', G8], ['B7', 'Banda cruzada', '✖️', G8], ['B8', 'Mitad de velocidad', '🐢', G8], ['B9', 'Dos ruedas', '🅰️', G8], ['B10', 'Reto 12 rpm', '🎯', G8], ['B11', 'Reto libre ⭐', '🏆', G8], ['Palanca', 'Equilibra la palanca', '⚖️', G8]];
   INV.MAQ['9no'] = INV.MAQ['9no'].concat([['R1', 'Caja reductora', '⛰', G9], ['R2', 'Velocidad exacta', '📶', G9], ['R3', 'Tracción', '🛞', G9], ['R4', 'Reto rampa', '🏁', G9]]);
   INV.TIT['8vo'] = 'Banco de mecanismos';
+  { const S = {'B1':'eng','B2':'eng','B3':'eng','B9':'eng','B10':'eng','B4':'fue','B5':'fue','B6':'pol','B7':'pol','B8':'pol','Palanca':'pal','B11':'lib'}, ORD = ['eng', 'fue', 'pol', 'pal', 'lib']; INV.MAQ['8vo'] = INV.MAQ['8vo'].map(q => q.slice(0, 4).concat([S[q[0]] || 'lib'])).sort((a, b) => ORD.indexOf(a[4]) - ORD.indexOf(b[4])); }
+  INV.SEC = Object.assign(INV.SEC || {}, { '8vo': [['eng', '⚙️ Engranajes', 'Conectar, sentido de giro y velocidad'], ['fue', '🏋️ Fuerza y reducción', 'Mover cargas pesadas'], ['pol', '🔗 Poleas y bandas', 'Transmitir a distancia'], ['pal', '⚖️ Palancas', 'Equilibrio y fuerza'], ['lib', '🏆 Reto libre', 'Inventen su máquina']] });
   INV.BANCO = { LV, sim, check, buscar, META: 10 };
+}
+  (function espera() { const w = window; if (w.INV) boot(); else setTimeout(espera, 25); })();
 })();

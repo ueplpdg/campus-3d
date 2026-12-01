@@ -117,7 +117,9 @@
       const inv = Object.assign({}, lv.inv); P.forEach(q => { inv[q.k] = (inv[q.k] || 0) - 1; });
       const bandasLibres = (lv.banda || 0) - bl.length;
       const capa = (x, y) => all.filter(q => q.x === x && q.y === y).length;
-      const prueba = (k, x, y) => { if (!k) return null; const l = capa(x, y); if (l > 1) return { bad: true }; const S2 = sim(lv, all.concat([{ k, x, y, l }]), bl, pwm), i = all.length; return { bad: S2.bad.has(i), mesh: S2.edges.some(e => (e.a === i || e.b === i) && e.ty === 'g') || S2.w[i] != null, l }; };
+      const evalL = (k, x, y, l) => { const S2 = sim(lv, all.concat([{ k, x, y, l }]), bl, pwm), i = all.length; return { bad: S2.bad.has(i), mesh: S2.edges.some(e => (e.a === i || e.b === i) && e.ty === 'g') || S2.w[i] != null, l }; };
+      const capaMejor = (k, x, y) => { const here = all.filter(q => q.x === x && q.y === y); if (here.length > 1) return -1; if (here.length === 1) return 1 - here[0].l; const a = evalL(k, x, y, 0), c = evalL(k, x, y, 1), sc = r => (r.bad ? 0 : 1) + (r.mesh && !r.bad ? 2 : 0); return sc(c) > sc(a) ? 1 : 0; };
+      const prueba = (k, x, y) => { if (!k) return null; const l = capaMejor(k, x, y); if (l < 0) return { bad: true }; return evalL(k, x, y, l); };
       const poner = (x, y) => { if (run) setRun(false); setFb(null); setToc(true);
         if (!sel) { // quitar pieza del frente
           const idx = P.map((q, i) => [q, i]).filter(([q]) => q.x === x && q.y === y).sort((a, b) => b[0].l - a[0].l)[0]; if (!idx) return;
@@ -126,7 +128,7 @@
           if (bandaA == null) return setBandaA(pi[1]); if (bandaA === pi[1]) return setBandaA(null);
           const A = all[bandaA], Bq = all[pi[1]]; if (A.l !== Bq.l) { setBandaA(null); return setFb({ ok: false, t: 'Las dos poleas deben estar en la misma capa.' }); }
           setBl(bl.concat([{ a: bandaA, b: pi[1], cruz: false }])); setBandaA(null); if (bandasLibres <= 1) setSel(null); return; }
-        if ((inv[sel] || 0) <= 0) return; const l = capa(x, y); if (l > 1) return setFb({ ok: false, t: 'En un eje caben máximo 2 piezas (una atrás y una adelante).' });
+        if ((inv[sel] || 0) <= 0) return; const l = capaMejor(sel, x, y); if (l < 0) return setFb({ ok: false, t: 'En un eje caben máximo 2 piezas (una atrás y una adelante).' });
         setP(P.concat([{ k: sel, x, y, l }])); if ((inv[sel] || 0) <= 1) setSel(null); };
       const pt = e => { const s = svg.current; if (!s) return null; const r = s.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W, sy = (e.clientY - r.top) / r.height * (H + 30); const x = Math.round((sx - PAD) / PX), y = Math.round((sy - PAD) / PX); if (x < 0 || y < 0 || x >= NX || y >= NY) return null; if (Math.hypot(sx - HX(x), sy - HY(y)) > PX * 0.48) return null; return [x, y]; };
       const drag = useRef(false);
@@ -166,7 +168,7 @@
       { const r = rMax(M.x, M.y, 26), y = HY(M.y) + r + 14 > H - 4 ? HY(M.y) - r - (run ? 30 : 14) : HY(M.y) + r + 14; pill('ml', HX(M.x), y, '⚡ MOTOR ' + S.rpm0 + ' rpm', '#2b2f36'); }
       lv.targets.forEach((tg, k) => { const r = rMax(tg.x, tg.y, 26), y = HY(tg.y) + r + 14 > H - 4 ? HY(tg.y) - r - (run ? 30 : 14) : HY(tg.y) + r + 14; pill('tl' + k, HX(tg.x), y, (tg.n || '🎯') + (tg.carga ? '  carga ' + tg.carga : ' rueda'), '#a8650a'); });
       // fantasma de colocación
-      if (hov && sel && sel !== 'banda') { const pr = prueba(sel, hov[0], hov[1]); const Pq = PIEZA[sel], r = rad(Pq) * MM; els.push(h('g', { key: 'gh', transform: 'translate(' + HX(hov[0]) + ',' + HY(hov[1]) + ')', style: { pointerEvents: 'none' } }, Pq.t === 'g' ? h('path', { d: gearPath(0, 0, r, Pq.z, 0), fill: pr && !pr.bad ? 'rgba(127,224,160,.55)' : 'rgba(211,59,44,.55)', stroke: '#fff', strokeWidth: 1.5 }) : h('circle', { r: r + 2, fill: pr && !pr.bad ? 'rgba(127,224,160,.55)' : 'rgba(211,59,44,.55)', stroke: '#fff', strokeWidth: 1.5 }), h('text', { y: r + 16, textAnchor: 'middle', fontSize: 11, fontWeight: 900, fill: '#fff', stroke: '#0a1a3a', strokeWidth: 3, paintOrder: 'stroke' }, pr && pr.bad ? '✗ choca' : pr && pr.mesh ? '✓ engrana' : '· no toca'))); }
+      if (hov && sel && sel !== 'banda') { const pr = prueba(sel, hov[0], hov[1]); const Pq = PIEZA[sel], r = rad(Pq) * MM; els.push(h('g', { key: 'gh', transform: 'translate(' + HX(hov[0]) + ',' + HY(hov[1]) + ')', style: { pointerEvents: 'none' } }, Pq.t === 'g' ? h('path', { d: gearPath(0, 0, r, Pq.z, 0), fill: pr && !pr.bad ? 'rgba(127,224,160,.55)' : 'rgba(211,59,44,.55)', stroke: '#fff', strokeWidth: 1.5 }) : h('circle', { r: r + 2, fill: pr && !pr.bad ? 'rgba(127,224,160,.55)' : 'rgba(211,59,44,.55)', stroke: '#fff', strokeWidth: 1.5 }), h('text', { y: r + 16, textAnchor: 'middle', fontSize: 11, fontWeight: 900, fill: '#fff', stroke: '#0a1a3a', strokeWidth: 3, paintOrder: 'stroke' }, (pr && pr.bad ? '✗ choca' : pr && pr.mesh ? '✓ engrana' : '· no toca') + (pr && pr.l === 1 ? ' (adelante)' : '')))); }
       if (bandaA != null) { const A = all[bandaA]; els.push(h('circle', { key: 'ba', cx: HX(A.x), cy: HY(A.y), r: PIEZA[A.k].r * MM + 8, fill: 'none', stroke: GOLD, strokeWidth: 3, strokeDasharray: '5 4' })); }
       // mano guía
       if (!toc && lv.sol && lv.sol.P[0]) { const q = lv.sol.P[0], k = (t0.current % 3) / 3, x0 = W / 2, y0 = H + 10, x1 = HX(q.x), y1 = HY(q.y), e = k < 0.7 ? k / 0.7 : 1; els.push(h('text', { key: 'mano', x: x0 + (x1 - x0) * e, y: y0 + (y1 - y0) * e + 14, fontSize: 30, textAnchor: 'middle', opacity: k > 0.9 ? 0 : 1, style: { pointerEvents: 'none' } }, '👆')); }

@@ -96,6 +96,7 @@
 <button onClick="{{ jg.ver }}" style="background:transparent;color:#f0c419;border:2px solid #f0c419;border-radius:14px;padding:10px 14px;font-weight:900;font-size:16px;cursor:pointer;white-space:nowrap">{{ jg.verT }}</button>
 </div>
 <div style="background:#fff;border-radius:24px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.3)">{{ jg.el }}</div>
+<sc-if value="{{ jg.toastVis }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;background:#1f9d55;color:#fff;font-weight:900;font-size:20px;padding:14px 22px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center">{{ jg.toast }}</div></sc-if>
 <sc-if value="{{ jg.okVis }}" hint-placeholder-val="{{ false }}">
 <div style="background:#1f9d55;color:#fff;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center">
 <div style="font-size:24px;font-weight:900">🎉 ¡Máquina reparada! {{ jg.est }}</div>
@@ -142,6 +143,7 @@ class Component extends DCLogic {
   setM(id, ch) { const st = this.state.st, m = Object.assign({}, st.m || {}); m[id] = Object.assign({}, this.m(id), ch); this.upd({ m }); }
   hoy() { const t = new Date(); return ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2); }
   ptsPrev(st) { const L = this.maq(st); let s = 0; Object.keys(st.m || {}).forEach(id => { s += (st.m[id] || {}).pts || 0; }); return Math.round(Math.min(10, s * 10 / Math.max(6, L.length)) * 100) / 100; }
+  rondas(st, id) { st = st || this.state.st || {}; if (st.curso === '9no' && !/^R\d/.test(id)) return 3; if (st.curso === '10mo') return /^M\d/.test(id) ? 2 : 3; return 1; }
   porClase(st) { st = st || this.state.st || {}; return ['8vo', '9no', '10mo'].includes(st.curso); }
   nota(st) { st = st || this.state.st || {}; const L = this.maq(st); if (!L.length) return 0; if (this.porClase(st)) { const dd = st.dias || {}, v = dd[this.hoy()] != null ? dd[this.hoy()] : (st.dias ? 0 : this.ptsPrev(st)); return Math.min(10, v * 10 / ((window.INV.BANCO || {}).META || 10)); } let s = 0; L.forEach(q => { s += ((st.m || {})[q[0]] || {}).pts || 0; }); return Math.min(10, s * 10 / L.length); }
   upd(ch, cb) { if (!this.state.st) return; const st = Object.assign({}, this.state.st, ch); this.setState({ st }, () => { if (!this.state.doc) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} this.guardar(); } if (cb) cb(); }); }
@@ -164,7 +166,8 @@ class Component extends DCLogic {
   docente() { if (this.state.f.clave !== String(CFG().clave || '1234')) return this.setState({ msg: 'Clave incorrecta.' }); this.setState({ doc: true, st: { id: 'DOCENTE', curso: this.state.f.curso, par: '', pc: '', integrantes: 'Modo explicación', seed: 'doc' + Date.now(), m: {} }, vista: 'mapa', msg: '' }); }
   abrir(id) { this._reg = null; this.setState({ vista: 'juego', cur: id, ok: false, k: this.state.k + 1 }); }
   onTry(id, ok) { const s = this.state; if (s.doc) { if (ok) this.setState({ ok: true }); return; } const m = this.m(id); if (m.ok) { if (ok) this.setState({ ok: true }); return; }
-    const tries = m.tries + 1; if (!ok) return this.setM(id, { tries }); const ap = s.st.apoyo, pts = ap ? 1 : m.demo ? 0.6 : tries === 1 ? 1 : tries === 2 ? 0.85 : 0.7, mm = Object.assign({}, s.st.m || {}), dias = Object.assign({}, s.st.dias || (this.ptsPrev(s.st) ? { 'anterior': this.ptsPrev(s.st) } : {})), k = this.hoy(); mm[id] = Object.assign({}, m, { tries, ok: true, pts }); dias[k] = Math.round(((dias[k] || 0) + pts) * 100) / 100; this.upd({ m: mm, dias }); this.setState({ ok: true }); }
+    const tries = m.tries + 1; if (!ok) return this.setM(id, { tries, err: (m.err || 0) + 1 }); const RN = this.rondas(s.st, id), rr = (m.r || 1);
+    if (rr < RN && !m.demo) { this.setM(id, { tries: 0, r: rr + 1 }); this.setState({ toast: '✅ ¡Ronda ' + rr + ' de ' + RN + ' lista! Ahora una nueva, un poco distinta.' }); setTimeout(() => this.setState({ k: this.state.k + 1, toast: '' }), 1600); return; } const ap = s.st.apoyo, pts = ap ? 1 : m.demo ? 0.6 : (m.err || 0) === 0 ? 1 : (m.err || 0) <= 2 ? 0.85 : 0.7, mm = Object.assign({}, s.st.m || {}), dias = Object.assign({}, s.st.dias || (this.ptsPrev(s.st) ? { 'anterior': this.ptsPrev(s.st) } : {})), k = this.hoy(); mm[id] = Object.assign({}, m, { tries, ok: true, pts }); dias[k] = Math.round(((dias[k] || 0) + pts) * 100) / 100; this.upd({ m: mm, dias }); this.setState({ ok: true }); }
   renderVals() {
     const s = this.state, st = s.st, f = s.f, L = st && s.ready ? this.maq(st) : [], set = {};
     ['a', 'b', 'par', 'pc', 'cod', 'cont', 'clave'].forEach(k => { set[k] = e => this.setState({ f: Object.assign({}, this.state.f, { [k]: e.target.value }), msg: '' }); });
@@ -184,10 +187,10 @@ class Component extends DCLogic {
       entT: todo ? '🏆 Ver mi nota final' : '📤 Entregar ahora (' + done + '/' + L.length + ')', entBg: todo ? '#f0c419' : '#c7d4e2', entregar: () => { if (s.doc) return; if (!todo && !window.confirm('Les faltan ' + (L.length - done) + ' máquinas. ¿Entregar de todas formas?')) return; this.upd({ done: true }, () => this.setState({ vista: 'fin' })); } };
     const ix = L.findIndex(q => q[0] === s.cur), Q = L[ix] || L[0], J = this.J(), C = J && Q ? J[Q[0]] : null, x = Q ? this.m(Q[0]) : {};
     const free = s.doc || (st.apoyo);
-    out.jg = { ic: Q ? Q[2] : '', t: Q ? Q[1] : '', mapa: () => this.setState({ vista: 'mapa' }), okVis: s.ok, est: s.doc ? '' : est(x),
+    out.jg = { ic: Q ? Q[2] : '', t: Q ? Q[1] + (this.rondas(st, Q[0]) > 1 && !x.ok ? '  ·  ronda ' + Math.min(x.r || 1, this.rondas(st, Q[0])) + ' de ' + this.rondas(st, Q[0]) : '') : '', toast: s.toast || '', toastVis: !!s.toast, mapa: () => this.setState({ vista: 'mapa' }), okVis: s.ok, est: s.doc ? '' : est(x),
       verT: free ? '👆 Ver cómo se hace' : '👆 Ver cómo (máx. ⭐)', ver: () => { if (!free && !x.ok && !window.confirm('Si miran cómo se hace, esta máquina vale máximo 1 estrella. ¿Mirar?')) return; if (!free && !x.ok) this.setM(Q[0], { demo: true }); if (this._reg) this._reg(); },
       sigT: ix < L.length - 1 ? 'Siguiente máquina ➜' : '🗺 Volver al mapa', sig: () => { if (ix < L.length - 1) this.abrir(L[ix + 1][0]); else this.setState({ vista: 'mapa' }); },
-      el: C ? React.createElement(C, { key: Q[0] + s.k, seed: st.seed + Q[0], apoyo: !!st.apoyo, doc: s.doc, onTry: ok => this.onTry(Q[0], ok), reg: fn => { this._reg = fn; } }) : null };
+      el: C ? React.createElement(C, { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.seed + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : ''), apoyo: !!st.apoyo, doc: s.doc, onTry: ok => this.onTry(Q[0], ok), reg: fn => { this._reg = fn; } }) : null };
     out.fin = { nota: fmt(this.nota()), id: st.id, volver: () => this.setState({ vista: 'mapa' }), det: L.map(q => { const y = this.m(q[0]); return { n: q[2] + ' ' + q[1], e: est(y) + (y.ok ? '  ' + fmt(y.pts * 10 / L.length) : '') }; }) };
     return out;
   }

@@ -128,6 +128,15 @@ const CFG = () => window.ARTICULO_CONFIG || {};
 const URL_ = () => (CFG().sheetsUrl || '').trim();
 const fmt = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
 const CUR = [['8vo', '⚙️'], ['9no', '🤖'], ['10mo', '📏']];
+class EB extends React.Component {
+  constructor(p) { super(p); this.state = { e: null }; }
+  static getDerivedStateFromError(e) { return { e }; }
+  componentDidCatch(e) { try { console.warn('máquina', e); } catch (x) {} }
+  render() { if (!this.state.e) return this.props.children; const h = React.createElement;
+    return h('div', { style: { background: '#fff6d1', border: '3px solid #f0c419', borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' } },
+      h('div', { style: { fontSize: 20, fontWeight: 900, color: '#13202e' } }, '🔧 Este ejercicio se trabó'), h('div', { style: { fontSize: 15, color: '#5d6b7e' } }, 'No perdieron nada. Toquen el botón para cargar otro ejercicio igual.'),
+      h('button', { onClick: this.props.retry, style: { background: '#0a1a3a', color: '#fff', border: 'none', borderRadius: 14, padding: '12px 20px', fontWeight: 900, fontSize: 17, cursor: 'pointer' } }, '↻ Cargar otro ejercicio')); }
+}
 class Component extends DCLogic {
   state = { vista: 'login', lt: 'nueva', f: { curso: '8vo', a: '', b: '', par: 'A', pc: '', cod: '', cont: '', clave: '' }, msg: '', st: null, doc: false, cur: null, k: 0, ok: false, ready: !!(window.INV && window.INV.BANCO) && !!window.INV };
   componentDidMount() {
@@ -190,7 +199,7 @@ class Component extends DCLogic {
     out.jg = { ic: Q ? Q[2] : '', t: Q ? Q[1] + (this.rondas(st, Q[0]) > 1 && !x.ok ? '  ·  ronda ' + Math.min(x.r || 1, this.rondas(st, Q[0])) + ' de ' + this.rondas(st, Q[0]) : '') : '', toast: s.toast || '', toastVis: !!s.toast, mapa: () => this.setState({ vista: 'mapa' }), okVis: s.ok, est: s.doc ? '' : est(x),
       verT: free ? '👆 Ver cómo se hace' : '👆 Ver cómo (máx. ⭐)', ver: () => { if (!free && !x.ok && !window.confirm('Si miran cómo se hace, esta máquina vale máximo 1 estrella. ¿Mirar?')) return; if (!free && !x.ok) this.setM(Q[0], { demo: true }); if (this._reg) this._reg(); },
       sigT: ix < L.length - 1 ? 'Siguiente máquina ➜' : '🗺 Volver al mapa', sig: () => { if (ix < L.length - 1) this.abrir(L[ix + 1][0]); else this.setState({ vista: 'mapa' }); },
-      el: C ? React.createElement(C, { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.seed + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : ''), apoyo: !!st.apoyo, doc: s.doc, onTry: ok => this.onTry(Q[0], ok), reg: fn => { this._reg = fn; } }) : null };
+      el: C ? React.createElement(EB, { key: 'eb' + Q[0] + s.k + '_' + (x.r || 1) + '_' + (s.alt || 0), retry: () => this.setState({ k: this.state.k + 1, alt: (this.state.alt || 0) + 1 }) }, React.createElement(C, { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.seed + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : '') + (s.alt ? 'a' + s.alt : ''), apoyo: !!st.apoyo, doc: s.doc, onTry: ok => this.onTry(Q[0], ok), reg: fn => { this._reg = fn; } })) : null };
     out.fin = { nota: fmt(this.nota()), id: st.id, volver: () => this.setState({ vista: 'mapa' }), det: L.map(q => { const y = this.m(q[0]); return { n: q[2] + ' ' + q[1], e: est(y) + (y.ok ? '  ' + fmt(y.pts * 10 / L.length) : '') }; }) };
     return out;
   }

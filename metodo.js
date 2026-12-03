@@ -127,9 +127,9 @@
       else { V.push(h('rect', { key: 'c1', x: 60, y: 60, width: 90, height: 90, fill: '#2563c9' }), h('rect', { key: 'c2', x: 190, y: 60, width: 90, height: 60, fill: '#2563c9' }), h('rect', { key: 'c3', x: 320, y: 60, width: 60, height: 90, fill: '#2563c9' }), T(105, 180, 'FRONTAL'), T(235, 180, 'SUPERIOR'), T(350, 180, 'LATERAL')); }
       return h('svg', { viewBox: '0 0 460 225', style: { width: '100%', maxWidth: 560, height: 'auto', display: 'block', margin: '0 auto', background: '#16305f', borderRadius: 14 } }, defs, ...V); }
     // ---------- pasos del método ----------
-    const Pasos = (f) => D({ display: 'flex', gap: 6, flexWrap: 'wrap' }, ...['👀 Mira', '🧠 Piensa', '🔧 Prueba', '💬 Explica'].map((t, i) => D({ key: i, flex: '1 1 110px', textAlign: 'center', padding: '7px 6px', borderRadius: 999, fontWeight: 900, fontSize: 14, background: i === f ? GOLD : i < f ? '#d8f3e3' : '#eef2f7', color: i === f ? NAVY : i < f ? OK : '#7a8699', border: '2px solid ' + (i === f ? '#c99a00' : 'transparent') }, (i < f ? '✓ ' : '') + t)));
+    const Pasos = (f, solo) => D({ display: 'flex', gap: 6, flexWrap: 'wrap' }, ...['👀 Mira', '🧠 Piensa', '🔧 Prueba', '💬 Explica'].map((t, i) => solo && i === 2 ? null : D({ key: i, flex: '1 1 110px', textAlign: 'center', padding: '7px 6px', borderRadius: 999, fontWeight: 900, fontSize: 14, background: i === f ? GOLD : i < f ? '#d8f3e3' : '#eef2f7', color: i === f ? NAVY : i < f ? OK : '#7a8699', border: '2px solid ' + (i === f ? '#c99a00' : 'transparent') }, (i < f ? '✓ ' : '') + t)));
     function Metodo(p) {
-      const id = p.id, sec = SECDE[id] || 'eng', [gk, tier] = MAPA[id] || [null, 1], seed = (p.seed || 'x') + id;
+      const id = p.id, sec = SECDE[id] || 'eng', [gk, tier, req0] = MAPA[id] || [null, 1], req = p.apoyo ? 1 : (req0 || 1), seed = (p.seed || 'x') + id; const [ac, setAc] = useState(0);
       const [qn, setQn] = useState(0), Q = useState(() => ({}))[0], E = useState(() => gk ? G[gk](rng(seed + 'ej'), tier) : null)[0];
       if (gk && Q.n !== qn) { let nq, k = 0; do { nq = G[gk](rng(seed + 'q' + qn + '_' + k), tier); k++; } while (k < 12 && Q.q && nq.q === Q.q); Object.keys(Q).forEach(z => delete Q[z]); Object.assign(Q, nq, { n: qn }); }
       const [xi, setXi] = useState(0), XL = X[sec] || X.eng, XX = XL[(hs(seed) + xi) % XL.length], xops = useState(() => ({}))[0]; if (xops.k !== xi) { xops.k = xi; xops.L = mez(rng(seed + 'x' + xi), [XX[1]].concat(XX[2])); }
@@ -139,7 +139,8 @@
       const solo = !p.Inner;
       const pensar = () => { let good, v; if (Q.tipo === 'num') { v = parseFloat(String(val).replace(',', '.')); if (isNaN(v)) return setFb({ ok: false, t: 'Escriban un número.' }); good = Math.abs(v - Q.ans) <= Q.tol; } else { if (sel == null) return setFb({ ok: false, t: 'Elijan una opción.' }); good = sel === Q.ans; }
         if (p.onPred) p.onPred(id, (good ? '✓ ' : '✗ ') + (Q.tipo === 'num' ? String(val) : Q.ops[sel]));
-        if (good) { setFb({ ok: true, t: '¡Bien pensado! Ahora compruébenlo.' }); setTimeout(() => { setFb(null); setF(solo ? 3 : 2); }, 900); return; }
+        if (good && ac + 1 < req) { setAc(ac + 1); setQn(qn + 1); setVal(''); setSel(null); setFb({ ok: true, t: '¡Correcto! Llevan ' + (ac + 1) + ' de ' + req + '. Ahora otra pregunta.' }); return; }
+        if (good) { setFb({ ok: true, t: solo ? '¡Correcto! Último paso: expliquen.' : '¡Bien pensado! Ahora compruébenlo.' }); setTimeout(() => { setFb(null); setF(solo ? 3 : 2); }, 900); return; }
         setErr(err + 1); p.onTry(false); setVal(''); setSel(null); setTeoV(true); setQn(qn + 1); setFb({ ok: false, t: 'Respuesta incorrecta. Les toca una pregunta NUEVA: lean la teoría 📖 y piensen antes de responder.' }); };
       const explicar = i => { setXs(i); if (xops.L[i] === XX[1]) { setXfb({ ok: true, t: '¡Exacto! ' + XX[1] + '.' }); setOk(true); setTimeout(() => p.onTry(true), 700); } else { p.onTry(false); setXs(null); setXi(xi + 1); setTeoV(true); setXfb({ ok: false, t: 'No era esa. Les toca otra pregunta: búsquenla en la teoría 📖.' }); } };
       const card = (...c) => D({ background: '#fff', borderRadius: 18, padding: 16, border: '2px solid #dde3f0', display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 6px 0 rgba(10,26,58,.06)' }, ...c);
@@ -151,9 +152,9 @@
       const body = [];
       if (f === 0) body.push(card(LabC ? lab(labOk) : h(Visual, { s: sec }), teoBox(true), D({ fontSize: 20, fontWeight: 900, color: NAVY, textAlign: 'center', lineHeight: 1.3 }, '📌 ' + (REGLA[sec] || '')), E ? D({ display: 'flex', flexDirection: 'column', gap: 6 }, D({ fontWeight: 900, fontSize: 13, letterSpacing: '.08em', color: '#a8650a' }, 'EJEMPLO RESUELTO'), D({ fontSize: 17, fontWeight: 800, color: '#13202e' }, E.q), pasosBox(E.pasos, 'ASÍ SE RESUELVE'), D({ fontSize: 17, fontWeight: 900, color: OK }, '✔ Respuesta: ' + (E.tipo === 'num' ? nf(E.ans, E.ans % 1 ? 2 : 0).replace(/,?0+$/, m => m === ',00' || m === ',0' ? '' : m) + ' ' + (E.unit || '') : E.ansT))) : null,
         D({ display: 'flex', justifyContent: 'center' }, Btn(!labOk && LabC ? '🔒 Completen los 3 experimentos 🧪 para seguir' : gk ? 'Entendido → ahora piensen ustedes 🧠' : 'Entendido → a probar 🔧', () => { if (labOk || !LabC) setF(gk ? 1 : 2); }, { bg: labOk || !LabC ? OK : '#9aa6b8', dis: !(labOk || !LabC) }))));
-      if (f === 1 && Q) body.push(card(D({ fontWeight: 900, fontSize: 13, letterSpacing: '.08em', color: BLUE }, 'PIENSEN ANTES DE PROBAR · números nuevos'), D({ fontSize: 20, fontWeight: 900, color: '#13202e', lineHeight: 1.3 }, Q.q),
+      if (f === 1 && Q) body.push(card(D({ fontWeight: 900, fontSize: 13, letterSpacing: '.08em', color: BLUE }, req > 1 ? 'PREGUNTA ' + Math.min(req, ac + 1) + ' DE ' + req + ' · respondan bien ' + req + ' para avanzar' : 'PIENSEN ANTES DE PROBAR · números nuevos'), D({ fontSize: 20, fontWeight: 900, color: '#13202e', lineHeight: 1.3 }, Q.q), Q.fig ? D({ fontSize: 44, letterSpacing: '.18em', textAlign: 'center', color: NAVY, background: '#f4f6fb', borderRadius: 14, padding: '10px 8px', lineHeight: 1.3, overflowWrap: 'anywhere' }, Q.fig) : null,
         Q.tipo === 'num' ? D({ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }, h('input', { value: val, onChange: e => { setVal(e.target.value); setFb(null); }, inputMode: 'decimal', placeholder: '?', style: { width: 150, fontSize: 28, fontWeight: 900, padding: '10px 12px', borderRadius: 14, border: '3px solid ' + (fb && !fb.ok ? BAD : '#c3cdd9'), textAlign: 'center' } }), D({ fontSize: 20, fontWeight: 900 }, Q.unit || ''))
-          : D({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: 10 }, ...Q.ops.slice(0, p.apoyo ? 2 : 9).concat(p.apoyo && Q.ans >= 2 ? [Q.ops[Q.ans]] : []).filter((x, i, a) => a.indexOf(x) === i).map(o => { const i = Q.ops.indexOf(o); return h('button', { key: o, onClick: () => { setSel(i); setFb(null); }, style: { padding: '14px 12px', borderRadius: 14, border: '3px solid ' + (sel === i ? GOLD : '#dde3f0'), background: sel === i ? '#fff6d1' : '#fff', fontWeight: 900, fontSize: 17, cursor: 'pointer', color: '#13202e' } }, o); })),
+          : D({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: 10 }, ...Q.ops.slice(0, p.apoyo ? 2 : 9).concat(p.apoyo && Q.ans >= 2 ? [Q.ops[Q.ans]] : []).filter((x, i, a) => a.indexOf(x) === i).map(o => { const i = Q.ops.indexOf(o); return h('button', { key: o, onClick: () => { setSel(i); setFb(null); }, style: { padding: '14px 12px', borderRadius: 14, border: '3px solid ' + (sel === i ? GOLD : '#dde3f0'), background: sel === i ? '#fff6d1' : '#fff', fontWeight: 900, fontSize: /[a-záéíóúñ0-9]/i.test(o) ? 17 : 40, letterSpacing: /[a-záéíóúñ0-9]/i.test(o) ? 0 : '.1em', cursor: 'pointer', color: '#13202e' } }, o); })),
         D({ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }, Btn('✔ Comprobar mi respuesta', pensar, { bg: OK }), Btn(teoV ? '📖 Ocultar teoría' : '📖 Ver la teoría', () => setTeoV(!teoV), { bg: '#fff', c: NAVY, bd: GOLD }), LabC ? Btn(labV ? '🔬 Cerrar laboratorio' : '🔬 Abrir laboratorio', () => setLabV(!labV), { bg: '#fff', c: NAVY, bd: '#2563c9' }) : null),
         teoV ? teoBox(true) : null, labV ? lab(true) : null,
         fb ? D({ fontSize: 18, fontWeight: 900, textAlign: 'center', color: fb.ok ? OK : BAD }, (fb.ok ? '✅ ' : '⚠️ ') + fb.t) : null,
@@ -163,7 +164,7 @@
       if (f === 3) body.push(card(D({ fontWeight: 900, fontSize: 13, letterSpacing: '.08em', color: '#a8650a' }, '💬 EXPLIQUEN · ¿POR QUÉ FUNCIONÓ?'), D({ fontSize: 20, fontWeight: 900, color: '#13202e', lineHeight: 1.3 }, XX[0]), D({ display: 'flex', justifyContent: 'center' }, Btn(teoV ? '📖 Ocultar teoría' : '📖 Ver la teoría', () => setTeoV(!teoV), { bg: '#fff', c: NAVY, bd: GOLD })), teoV ? teoBox(true) : null,
         D({ display: 'grid', gap: 10 }, ...xops.L.map((o, i) => h('button', { key: o, onClick: () => !ok && explicar(i), style: { textAlign: 'left', padding: '14px 14px', borderRadius: 14, border: '3px solid ' + (xs === i ? (o === XX[1] ? OK : BAD) : '#dde3f0'), background: xs === i ? (o === XX[1] ? '#e3f6ea' : '#fde8e6') : '#fff', fontWeight: 800, fontSize: 17, cursor: ok ? 'default' : 'pointer', color: '#13202e' } }, o))),
         xfb ? D({ fontSize: 18, fontWeight: 900, textAlign: 'center', color: xfb.ok ? OK : BAD }, (xfb.ok ? '🏆 ' : '⚠️ ') + xfb.t) : null));
-      return D({ display: 'flex', flexDirection: 'column', gap: 12 }, Pasos(f), ...body);
+      return D({ display: 'flex', flexDirection: 'column', gap: 12 }, Pasos(f, solo), ...body);
     }
     // ---------- RETO DE RAZONAMIENTO 8vo: Detective del giro ----------
     function Giro(p) {
@@ -232,8 +233,9 @@
   const make0 = INV.make;
   INV.make = function (React) { if (INV.make._m) return INV.make._m; const base = make0(React), M = make(React), h = React.createElement, out = Object.assign({}, base, { Giro: M.Giro, Ruta: M.Ruta, Cubos: M.Cubos });
     Object.keys(out).forEach(id => { const Inner = out[id]; if (typeof Inner !== 'function' || !MAPA.hasOwnProperty(id)) return; const solo = ['Giro', 'Ruta', 'Cubos'].includes(id); out[id] = p => h(M.Metodo, Object.assign({}, p, { id, Inner })); out[id].solo = solo; });
+    Object.keys(MAPA).forEach(id => { if (!out[id]) { out[id] = p => h(M.Metodo, Object.assign({}, p, { id })); out[id].solo = true; } });
     INV.make._m = out; return out; };
-  INV.METODO = { G, MAPA, X, REGLA, TEO };
+  INV.METODO = { G, MAPA, X, REGLA, TEO, SECDE };
 }
   (function espera() { const w = window; if (w.INV && w.INV.BANCO && w.INV.MEDIR && w.INV.ROBOT && w.INV.EXTRA) boot(); else setTimeout(espera, 25); })();
 })();

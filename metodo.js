@@ -131,7 +131,7 @@
     function Metodo(p) {
       const id = p.id, sec = SECDE[id] || 'eng', [gk, tier, req0] = MAPA[id] || [null, 1], req = p.apoyo ? 1 : (req0 || 1), seed = (p.seed || 'x') + id; const [ac, setAc] = useState(0);
       const [qn, setQn] = useState(0), Q = useState(() => ({}))[0], E = useState(() => gk ? G[gk](rng(seed + 'ej'), tier) : null)[0];
-      if (gk && Q.n !== qn) { let nq, k = 0; do { nq = G[gk](rng(seed + 'q' + qn + '_' + k), tier); k++; } while (k < 12 && Q.q && nq.q === Q.q); Object.keys(Q).forEach(z => delete Q[z]); Object.assign(Q, nq, { n: qn }); }
+      if (gk && Q.n !== qn) { let nq, k = 0; do { nq = G[gk](rng(seed + 'q' + qn + '_' + k), tier); k++; } while (k < 12 && Q.q && (nq.q + (nq.fig || '') + JSON.stringify(nq.lst || nq.ops || '')) === (Q.q + (Q.fig || '') + JSON.stringify(Q.lst || Q.ops || ''))); Object.keys(Q).forEach(z => delete Q[z]); Object.assign(Q, nq, { n: qn }); }
       const [xi, setXi] = useState(0), XL = X[sec] || X.eng, XX = XL[(hs(seed) + xi) % XL.length], xops = useState(() => ({}))[0]; if (xops.k !== xi) { xops.k = xi; xops.L = mez(rng(seed + 'x' + xi), [XX[1]].concat(XX[2])); }
       const [teoV, setTeoV] = useState(false), TT = TEO[sec] || TEO.eng, [labOk, setLabOk] = useState(() => !!(p.labs || {})[sec] || !!p.doc), [labV, setLabV] = useState(false);
       const LabC = INV.LAB ? (INV.LAB._c || (INV.LAB._c = INV.LAB.make(React))).Lab : null, lab = done => LabC ? h(LabC, { key: 'lab' + done, sec, done, onDone: () => { setLabOk(true); if (p.onLab) p.onLab(sec); } }) : null;
